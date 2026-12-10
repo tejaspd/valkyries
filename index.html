@@ -269,7 +269,7 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
   <p class="intro">Seven pieces of work follow. Each one shows the question staff asked, what I built, how I tested it and how it reached the people using it, then how it would carry over to the Valkyries. Methods are described at the level of the approach; I'm glad to go deeper in conversation.</p>
   <ul>
 <li><strong>The women's game is already built.</strong> Player impact, team ratings and projections for women's college basketball, tuned to the women's game rather than copied from the men's, and a natural input for draft evaluation.</li>
-<li><strong>Short seasons need priors.</strong> With a ~40-game season and 12-player rosters, most of the value is in reading thin samples well: learned priors, stabilized stats, and honest "when to trust it" guidance.</li>
+<li><strong>Short seasons need priors.</strong> With a ~40-game season and 12-player rosters, most of the value is in reading thin samples well: learned priors, stabilized stats, and clear "when to trust it" guidance.</li>
 <li><strong>Pro data, not just college.</strong> WNBA player projections at PrizePicks, and NBA tracking ingestion and possession-level simulation at ESPN Bet.</li>
 <li><strong>Local.</strong> Based in Oakland and available to work on-site.</li>
   </ul>
@@ -475,7 +475,7 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
     </figure>
     <div class="closers">
       <div><h3>What I learned</h3><p>The honest answer to "is this better than the vendor?" was "as a ranking, about the same." The value is owning an as-of model that connects to eligibility, role, fit and retention, so I steered the next work there instead of polishing the ranking.</p></div>
-      <div><h3>For the Valkyries</h3><p>Free agency, expansion and draft decisions: identity linkage across college, international and league data, projected impact on the new team, and an honest comparison with market consensus.</p></div>
+      <div><h3>For the Valkyries</h3><p>Free agency, expansion and draft decisions: identity linkage across college, international and league data, projected impact on the new team, and a comparison with market consensus.</p></div>
     </div>
   </div>
 </section>
@@ -493,7 +493,7 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
     </ol>
     <div class="cols">
       <div><h3 class="sub-h">Standards every model meets</h3><ul><li><strong>Forward in time only.</strong> Every backtest uses only what was known on the date being scored.</li>
-<li><strong>Beat the incumbent, not a straw man.</strong> New models are compared with the production model or the best public alternative.</li>
+<li><strong>Compare against the incumbent.</strong> New models are compared with the production model or the best public alternative.</li>
 <li><strong>Reliability before accuracy.</strong> If a measure doesn't repeat (split-half, year to year), it's described as noise, not skill.</li>
 <li><strong>Calibrate probabilities.</strong> Intervals and win probabilities are checked against how often they come true.</li>
 <li><strong>Audit for leakage.</strong> Any input that could carry the answer is checked before results are trusted.</li>
