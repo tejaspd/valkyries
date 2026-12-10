@@ -58,7 +58,7 @@ p{margin:0}
 .court-strip .sl{stroke:var(--ink)}.court-strip .sr{stroke:var(--gold);stroke-width:4;fill:none}
 .court .ln{fill:none;stroke:var(--ink);stroke-width:var(--line);vector-effect:non-scaling-stroke}
 .court .rim{fill:none;stroke:var(--gold);stroke-width:5;vector-effect:non-scaling-stroke}
-.nav{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-block:26px}
+.nav{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-block:26px;position:relative;z-index:1;background:var(--floor)}
 .nav .me{font:800 1.35rem/1 var(--display);text-transform:uppercase;letter-spacing:.02em;text-decoration:none}
 .nav ul{display:flex;gap:clamp(14px,2.4vw,32px);list-style:none;margin:0;padding:0;font-weight:600;font-size:.95rem}
 .nav a{text-decoration:none;background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 2px no-repeat;transition:background-size .35s var(--ease)}
@@ -89,7 +89,7 @@ p{margin:0}
 .rail.on{opacity:1}
 .rail a{display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;background:var(--stock);font:800 .95rem/1 var(--display);text-decoration:none;transition:background .25s var(--ease)}
 .rail a[aria-current="true"]{background:var(--floor)}
-@media (min-width:1200px){.rail{display:flex}}
+@media (min-width:1320px){.rail{display:flex}}
 
 /* ---------- fit ---------- */
 .fit{padding-block:clamp(64px,10vw,120px) clamp(48px,7vw,88px)}
@@ -136,6 +136,35 @@ p{margin:0}
 .closers>div{border-top:var(--line) solid var(--ink);padding-top:14px}
 .closers p{max-width:62ch;color:var(--ink-stock)}
 
+.list-h{font-size:1.25rem;letter-spacing:.04em;margin-bottom:.7em}
+.to-plan{margin-top:16px;font-weight:700}
+.to-plan a{display:inline-flex;align-items:center;gap:.5em;text-decoration:underline;text-decoration-thickness:2px}
+.to-plan svg{width:1.1em;height:1.1em;stroke:currentColor;stroke-width:2.2;fill:none}
+.baseline .rl{font-family:var(--display);font-weight:900;text-transform:uppercase;letter-spacing:.04em;margin-right:.6em}
+.sets-h{font-size:clamp(2.4rem,5vw,4rem);padding-block:clamp(56px,8vw,96px) clamp(24px,3vw,36px);border-top:var(--line) solid var(--ink)}
+.set-row{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,3.5vw,56px);align-items:start}
+.set-row .shot{margin:0;display:block}
+.notes{display:flex;flex-direction:column;gap:22px}
+.valk{background:var(--floor);border:var(--line) solid var(--ink);padding:20px 22px}
+.valk h3{font-size:1.35rem;letter-spacing:.03em;margin-bottom:.45em}
+.valk p{font-size:1.08rem;line-height:1.5;font-weight:500}
+.plain{margin:0;display:flex;flex-direction:column;gap:16px}
+.plain div{border-top:var(--line) solid var(--ink);padding-top:10px}
+.plain dt{font:900 1rem/1 var(--display);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.plain dd{margin:0;color:var(--ink-stock)}
+.more{margin-top:clamp(28px,3.5vw,44px);border-top:var(--line) solid var(--ink)}
+.more summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:14px 0;font:900 1.15rem/1 var(--display);text-transform:uppercase;letter-spacing:.04em}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"+";display:grid;place-items:center;width:28px;height:28px;border:var(--line) solid var(--ink);border-radius:50%;font:700 1.1rem/1 var(--text)}
+.more[open] summary::before{content:"−"}
+.more summary:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+.more .fields{padding:10px 0 8px}
+.builds-on{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;font-size:.92rem}
+.builds-on>span{font-weight:700;color:var(--ink)}
+.builds-on a{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);padding:3px 10px 3px 4px;text-decoration:none;font-weight:600;color:var(--ink)}
+.builds-on a .ix{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--floor);font:900 .85rem/1 var(--display)}
+.builds-on a:hover{background:var(--floor)}
+
 /* ---------- how I work ---------- */
 .how{background:var(--floor);border-top:var(--line) solid var(--ink);padding-block:clamp(64px,9vw,112px)}
 .how .lede{max-width:62ch;color:var(--ink-floor);margin:-.4em 0 2.4em}
@@ -146,6 +175,16 @@ p{margin:0}
 .pipe strong{font:900 1.35rem/1 var(--display);text-transform:uppercase;margin-top:10px}
 .pipe span:last-child{font-size:.95rem;color:var(--ink-floor)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(28px,4vw,64px)}
+.pipe3{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:0 clamp(24px,3vw,48px);margin-bottom:clamp(32px,4vw,48px)}
+.pipe3 li{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:0}
+.pipe3 h3{font-size:clamp(1.5rem,2.2vw,1.9rem);margin:16px 0 10px;align-self:end}
+.pipe3 p{max-width:42ch;color:var(--ink-floor)}
+.pipe3 .ex{margin-top:14px;border-top:var(--line) solid var(--ink);padding-top:10px;color:var(--ink)}
+.pipe3 .ex b{display:block;font:900 .95rem/1 var(--display);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.how .more{border-top-color:var(--ink)}
+.how .more .cols{padding:12px 0 8px}
+.pathlist{margin:0;padding-left:1.3em}.pathlist li{margin-bottom:.55em;max-width:62ch}
+.shelf{max-width:62ch;color:var(--ink-floor)}
 .cols ul{margin:0;padding-left:1.1em}
 .cols li{margin-bottom:.7em;max-width:62ch}
 .cols li::marker{color:var(--ink)}
@@ -196,7 +235,7 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
 }
 @media (max-width:720px){
   .nav ul{display:none}
-  .fit ul,.fields,.closers,.cols,.first-grid{grid-template-columns:1fr}
+  .fit ul,.fields,.closers,.cols,.first-grid,.set-row{grid-template-columns:1fr}
   .play .lab,.play .note{display:none}
   .play-legend{display:block}
   .first-head{position:static}
@@ -205,6 +244,10 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
   .pipe li{flex-direction:row;flex-wrap:wrap;column-gap:16px}
   .pipe strong{margin-top:12px}
   .pipe span:last-child{flex-basis:100%;padding-left:62px}
+  .pipe3{grid-template-rows:none}
+  .pipe3 li{display:flex;grid-row:auto}
+  .pipe3 h3{margin:10px 0 0;flex:1;align-self:auto}
+  .pipe3 p{flex-basis:100%;padding-left:62px}
   .shot{grid-template-columns:1fr}.callout{max-width:240px;margin-top:22px}
   .baseline .res span{display:block;white-space:normal}.baseline .res span::after{content:none!important}
 }
@@ -217,9 +260,9 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
   <nav class="nav wrap" aria-label="Main">
     <a class="me" href="#top">Tejas Priyadarshan</a>
     <ul>
-      <li><a href="#set-1">Work</a></li>
+      <li><a href="#first">For the Valkyries</a></li>
+      <li><a href="#built">Built at Pitt</a></li>
       <li><a href="#how">How I work</a></li>
-      <li><a href="#first">First builds</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
@@ -227,7 +270,7 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
     <div>
       <h1>Tejas<br>Priyadarshan</h1>
       <p class="role">Basketball data science and engineering</p>
-      <p class="sum">I build basketball models end to end: from raw player-tracking and play-by-play feeds, through the data warehouse and production model jobs, to the pages coaches and front-office staff actually open. At Pitt that includes a women's basketball stack (player impact, team ratings, game projections) built and validated on play-by-play alone, alongside tracking-based player, matchup and possession-value models. Before Pitt I built WNBA and NBA projections and led ESPN Bet's possession-level NBA simulation engine.</p>
+      <p class="sum">I build basketball analytics end to end, from raw tracking and play-by-play data to the tools coaches and front-office staff use every day. At Pitt I built the player-impact, team-rating, projection and matchup systems for men’s and women’s basketball, including a full set of women’s models built on play-by-play data alone. Before Pitt, I led the team that built ESPN Bet’s possession-level NBA simulation engine and built WNBA player projections at PrizePicks.</p>
       <div class="cta">
         <a class="btn" href="mailto:tejpriyadarshan@gmail.com?subject=Golden%20State%20Valkyries%20%E2%80%94%20basketball%20analytics">Email to set up a call <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
         <span class="addr">tejpriyadarshan@gmail.com</span>
@@ -236,6 +279,7 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
     <nav aria-label="The work" class="sets-wrap">
       <div class="court3" aria-hidden="true"><span class="arc"></span><span class="corner top"></span><span class="corner bot"></span><span class="board"></span><span class="rim"></span></div>
       <svg class="court-strip" viewBox="-4 8 508 286" aria-hidden="true"><g fill="none" stroke-width="3"><path class="sl" d="M0,290 L500,290"/><path class="sl" d="M30,290 L30,212.2 A221.5,221.5 0 0,1 470,212.2 L470,290"/><path class="sl" d="M170,290 L170,100 L330,100 L330,290"/><path class="sl" d="M190,100 A60,60 0 0,1 310,100"/><path class="sl" d="M220,251 L280,251"/><circle class="sr" cx="250" cy="237.5" r="9"/></g></svg>
+      <h2 class="list-h">Built at Pitt</h2>
       <ol class="sets">
 <li><a href="#set-1"><span class="ix">1</span><span>Player impact rating</span></a></li>
 <li><a href="#set-2"><span class="ix">2</span><span>Game projections and season simulator</span></a></li>
@@ -245,10 +289,10 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
 <li><a href="#set-6"><span class="ix">6</span><span>Possession value from tracking</span></a></li>
 <li><a href="#set-7"><span class="ix">7</span><span>Player movement and roster building</span></a></li>
       </ol>
+      <p class="to-plan"><a href="#first">What I would build for the Valkyries <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></p>
     </nav>
   </div>
   <div class="baseline wrap">
-    <p class="res"><span>+24% next-season prediction vs. production RAPM (+39% for transfers)</span> <span>~15% lower game-margin error in the women's game</span> <span>39 production models across six sports</span></p>
     <p class="for">Prepared for the Golden State Valkyries · December 2026</p>
   </div>
 </header>
@@ -266,15 +310,30 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
 <main>
 <section class="fit wrap" aria-labelledby="fit-h">
   <h2 id="fit-h">Why this fits the Valkyries</h2>
-  <p class="intro">Seven pieces of work follow. Each one shows the question staff asked, what I built, how I tested it and how it reached the people using it, then how it would carry over to the Valkyries. Methods are described at the level of the approach; I'm glad to go deeper in conversation.</p>
+  <p class="intro">Below is what I would build for the Valkyries, then the seven systems I built at Pitt that it draws on. Each system shows a screenshot, what it does for staff and what it would mean for the Valkyries, with the technical detail folded underneath.</p>
   <ul>
-<li><strong>The women's game is already built.</strong> Player impact, team ratings and projections for women's college basketball, tuned to the women's game rather than copied from the men's, and a natural input for draft evaluation.</li>
-<li><strong>Short seasons need priors.</strong> With a ~40-game season and 12-player rosters, most of the value is in reading thin samples well: learned priors, stabilized stats, and clear "when to trust it" guidance.</li>
-<li><strong>Pro data, not just college.</strong> WNBA player projections at PrizePicks, and NBA tracking ingestion and possession-level simulation at ESPN Bet.</li>
-<li><strong>Local.</strong> Based in Oakland and available to work on-site.</li>
+<li><strong>The women’s models already exist.</strong> Player impact, team ratings and projections for women’s college basketball, tuned to the women’s game and a natural starting point for draft evaluation.</li>
+<li><strong>Built for short seasons.</strong> With a ~40-game season and 12-player rosters, the value is in reading small samples well: knowing when an early number can be trusted and when it can’t.</li>
+<li><strong>Experience with professional data.</strong> WNBA player projections at PrizePicks, and NBA tracking data and possession-level simulation at ESPN Bet.</li>
+<li><strong>Based in Oakland.</strong> Available to work on-site.</li>
   </ul>
 </section>
 
+<section class="block wrap first-grid" id="first" aria-labelledby="first-h">
+  <div class="first-head">
+    <h2 id="first-h">What I would build for the Valkyries</h2>
+    <p class="lede">Listed in the order I would build them. Each one adapts systems I have already built and tested at Pitt, so the methods are in place and the work is fitting them to WNBA data. The system each step draws on is linked under it.</p>
+  </div>
+  <ol class="steps">
+<li><span class="pnode">1</span><div><h3>Data audit and identity linkage</h3><p>League tracking and play-by-play, NCAA women's history and whatever international data exists, linked to one player ID with confidence tiers. Everything else depends on this.</p><p class="builds-on"><span>Already built at Pitt:</span><a href="#set-7"><span class="ix">7</span>Player movement and roster building</a></p></div></li>
+<li><span class="pnode">2</span><div><h3>WNBA player impact rating</h3><p>League plus-minus data with a learned prior; rookies start from their college impact, so day-one ratings aren't blank. Ships with "when to trust it" guidance sized to a ~40-game season.</p><p class="builds-on"><span>Already built at Pitt:</span><a href="#set-1"><span class="ix">1</span>Player impact rating</a></p></div></li>
+<li><span class="pnode">3</span><div><h3>Draft board</h3><p>Women's college impact, role and production translated to WNBA outcomes and validated on past drafts before anyone relies on it.</p><p class="builds-on"><span>Already built at Pitt:</span><a href="#set-1"><span class="ix">1</span>Player impact rating</a><a href="#set-4"><span class="ix">4</span>Offensive and defensive roles</a></p></div></li>
+<li><span class="pnode">4</span><div><h3>Team ratings, opponent cards and playoff simulator</h3><p>Daily, built on the women's-game ratings and season simulator I've already validated, with possession-level game simulation of the kind I built at NBA scale for ESPN Bet.</p><p class="builds-on"><span>Already built at Pitt:</span><a href="#set-3"><span class="ix">3</span>Team ratings and team cards</a><a href="#set-2"><span class="ix">2</span>Game projections and season simulator</a></p></div></li>
+<li><span class="pnode">5</span><div><h3>Tracking layer for game prep and development</h3><p>Roles, matchup grades and possession value on league tracking data, delivered through film-room workflows.</p><p class="builds-on"><span>Already built at Pitt:</span><a href="#set-4"><span class="ix">4</span>Offensive and defensive roles</a><a href="#set-5"><span class="ix">5</span>Defensive matchup grades</a><a href="#set-6"><span class="ix">6</span>Possession value from tracking</a></p></div></li>
+  </ol>
+</section>
+
+<h2 class="sets-h wrap" id="built">Built at Pitt</h2>
 
 <section class="set" id="set-1" data-set="1">
   <header class="set-head">
@@ -288,21 +347,29 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
     </div>
   </header>
   <div class="wrap set-body">
-    <div class="fields">
-      <div class="field"><h3>What I built</h3><p>A player impact rating in the family of public "estimated plus-minus" metrics. It starts from possession-level plus-minus (who was on the floor and what happened), separates each player from teammates and opponents with a regularized regression, and pulls each player toward a prior learned from box-score and tracking production. Early-season stats are stabilized first, so a player's first ten games are read in context rather than at face value. Built for men's basketball, then rebuilt and retuned for the women's game.</p></div>
-      <div class="field"><h3>How I tested it</h3><p>Every test is forward in time: rate players with only the data available on a date, then predict what happens next. The new rating improved correlation with next-season impact by 24% over the previous production RAPM, and by 39% for transfers. Most of the gain came from the learned prior, which is where it should come from for players with little data. Stat stabilization beat raw season-to-date rates on every one of 40+ stats. In the women's game, game-margin error fell about 15% against the previous model.</p></div>
-      <div class="field"><h3>Data engineering</h3><p>Built the inputs from scratch: every stretch of play with the same ten players on the floor, player-game production, and team context, across six seasons and ~360 Division I teams. The women's version runs on play-by-play alone, which meant reconstructing lineups from substitution events and cleaning duplicate and misattributed records. Ratings publish on a schedule and are backfilled to past dates, so any point in time can be audited.</p></div>
-      <div class="field"><h3>How staff use it</h3><p>Player impact cards split the number into offense and defense with confidence context. Staff mostly look at their own roster, especially newcomers, so I backtested when an early-season rating starts to mean something for each player type (first-year players by early November, returners and rotation transfers by early December) and put that guidance next to the number. It fed portal and roster planning for a team that opened 9–0 and reached the AP Top 25 after missing the previous NCAA tournament.</p></div>
+    <div class="set-row">
+      <figure class="shot">
+        <div class="shot-frame"><img src="assets/img/impact.png" width="2160" height="1090" loading="lazy" alt="Player impact card. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
+        <figcaption>Player impact card. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
+      </figure>
+      <div class="notes">
+        <div class="valk"><h3>For the Valkyries</h3><p>A rating of each player’s true impact that’s ready on day one for rookies and new signings, with clear guidance on when early-season numbers can be trusted in a short season.</p></div>
+        <dl class="plain">
+          <div><dt>What it does</dt><dd>Measures how much each player changes the scoreboard, separating their effect from teammates and opponents.</dd></div>
+          <div><dt>How staff use it</dt><dd>Coaches see each player’s offensive and defensive impact, and when an early-season number becomes reliable for that kind of player.</dd></div>
+          <div><dt>Result</dt><dd>24% better than the previous model at predicting next season (39% better for transfers), with about 15% smaller game-margin errors in women’s basketball.</dd></div>
+        </dl>
+      </div>
     </div>
-    <figure class="shot">
-      <div class="shot-frame"><img src="assets/img/impact.png" width="2160" height="1090" loading="lazy" alt="Player impact card. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
-      <div class="callout" style="aspect-ratio:505/150;background-image:url(assets/img/impact.png);background-size:427.72% auto;background-position:98.187% 4.255%" aria-hidden="true"><span>Offense, defense and the projection</span></div>
-      <figcaption>Player impact card. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
-    </figure>
-    <div class="closers">
-      <div><h3>What I learned</h3><p>Flag the edge cases before someone else finds them. A good player on a very bad team can rate poorly because the regression can't fully separate them from their teammates; I call those out rather than let the number speak alone.</p></div>
-      <div><h3>For the Valkyries</h3><p>The women's version already exists and is validated. A short season and 12-player rosters make the learned prior and the "when to trust it" guidance more valuable, not less.</p></div>
-    </div>
+    <details class="more">
+      <summary>How it works: method, data and testing</summary>
+      <div class="fields">
+        <div class="field"><h3>What I built</h3><p>A player impact rating in the family of public "estimated plus-minus" metrics. It starts from possession-level plus-minus (who was on the floor and what happened), separates each player from teammates and opponents with a regularized regression, and pulls each player toward a prior learned from box-score and tracking production. Early-season stats are stabilized first, so a player's first ten games are read in context rather than at face value. Built for men's basketball, then rebuilt and retuned for the women's game.</p></div>
+        <div class="field"><h3>How I tested it</h3><p>Every test is forward in time: rate players with only the data available on a date, then predict what happens next. The new rating improved correlation with next-season impact by 24% over the previous production RAPM, and by 39% for transfers. Most of the gain came from the learned prior, which is where it should come from for players with little data. Stat stabilization beat raw season-to-date rates on every one of 40+ stats. In the women's game, game-margin error fell about 15% against the previous model.</p></div>
+        <div class="field"><h3>Data engineering</h3><p>Built the inputs from scratch: every stretch of play with the same ten players on the floor, player-game production, and team context, across six seasons and ~360 Division I teams. The women's version runs on play-by-play alone, which meant reconstructing lineups from substitution events and cleaning duplicate and misattributed records. Ratings publish on a schedule and are backfilled to past dates, so any point in time can be audited.</p></div>
+        <div class="field"><h3>What I learned</h3><p>Flag the edge cases before someone else finds them. A good player on a very bad team can rate poorly because the regression can't fully separate them from their teammates; I call those out rather than let the number speak alone.</p></div>
+      </div>
+    </details>
   </div>
 </section>
 <section class="set" id="set-2" data-set="2">
@@ -317,21 +384,29 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
     </div>
   </header>
   <div class="wrap set-body">
-    <div class="fields">
-      <div class="field"><h3>What I built</h3><p>Game spreads and calibrated win probabilities from the team ratings, plus a Monte Carlo season simulator that carries uncertainty in each team's true strength (uncertainty that shrinks as the season goes on) for standings, title odds and record ranges. Preseason projections are built from the roster: projected player impact weighted by expected minutes, blended with team history.</p></div>
-      <div class="field"><h3>How I tested it</h3><p>Backtested on every day of three seasons. Win probabilities are calibrated, and the simulator's 80% ranges cover 82–85% of outcomes; without the strength-uncertainty term they were overconfident. The roster-based prior improved preseason and early-season projections for both men and women. An injury/availability adjustment was tested and added almost nothing, so it wasn't shipped.</p></div>
-      <div class="field"><h3>Data engineering</h3><p>Daily as-of snapshots, so every backtest uses only what was known on that date; neutral-site flags matched across sources; separate tuning for men and women, since women's game margins run about 1.3× wider.</p></div>
-      <div class="field"><h3>How staff use it</h3><p>An interactive page with a game-day slider showing projections as of any date. Staff received it well, and it became the base for the next team-level products.</p></div>
+    <div class="set-row">
+      <figure class="shot">
+        <div class="shot-frame"><img src="assets/img/projections-illus.png" width="2204" height="816" loading="lazy" alt="Projection board. Illustrative data: teams and values are made up; layout matches the production page."></div>
+        <figcaption>Projection board. Illustrative data: teams and values are made up; layout matches the production page.</figcaption>
+      </figure>
+      <div class="notes">
+        <div class="valk"><h3>For the Valkyries</h3><p>Playoff and seeding odds that update after every game, plus roster-based projections that show how a trade or signing changes the season before it’s played.</p></div>
+        <dl class="plain">
+          <div><dt>What it does</dt><dd>Turns team strength into win probabilities for every game and simulates the rest of the season thousands of times.</dd></div>
+          <div><dt>How staff use it</dt><dd>An interactive page shows projected records and title odds, and how they have moved, as of any date in the season.</dd></div>
+          <div><dt>Result</dt><dd>When it gives an 80% range, the real outcome lands inside it 82–85% of the time.</dd></div>
+        </dl>
+      </div>
     </div>
-    <figure class="shot">
-      <div class="shot-frame"><img src="assets/img/projections-illus.png" width="2204" height="816" loading="lazy" alt="Projection board. Illustrative data: teams and values are made up; layout matches the production page."></div>
-      <div class="callout" style="aspect-ratio:420/255;background-image:url(assets/img/projections-illus.png);background-size:524.76% auto;background-position:78.475% 29.412%" aria-hidden="true"><span>Title share and record, top three</span></div>
-      <figcaption>Projection board. Illustrative data: teams and values are made up; layout matches the production page.</figcaption>
-    </figure>
-    <div class="closers">
-      <div><h3>What I learned</h3><p>Calibration is the product. A coach will forgive a miss, but won't keep using probabilities that are consistently overconfident.</p></div>
-      <div><h3>For the Valkyries</h3><p>Playoff and seeding odds over a short season, and roster-based projections that price a trade or signing before a game is played.</p></div>
-    </div>
+    <details class="more">
+      <summary>How it works: method, data and testing</summary>
+      <div class="fields">
+        <div class="field"><h3>What I built</h3><p>Game spreads and calibrated win probabilities from the team ratings, plus a Monte Carlo season simulator that carries uncertainty in each team's true strength (uncertainty that shrinks as the season goes on) for standings, title odds and record ranges. Preseason projections are built from the roster: projected player impact weighted by expected minutes, blended with team history.</p></div>
+        <div class="field"><h3>How I tested it</h3><p>Backtested on every day of three seasons. Win probabilities are calibrated, and the simulator's 80% ranges cover 82–85% of outcomes; without the strength-uncertainty term they were overconfident. The roster-based prior improved preseason and early-season projections for both men and women. An injury/availability adjustment was tested and added almost nothing, so it wasn't shipped.</p></div>
+        <div class="field"><h3>Data engineering</h3><p>Daily as-of snapshots, so every backtest uses only what was known on that date; neutral-site flags matched across sources; separate tuning for men and women, since women's game margins run about 1.3× wider.</p></div>
+        <div class="field"><h3>What I learned</h3><p>Calibration is the product. A coach will forgive a miss, but won't keep using probabilities that are consistently overconfident.</p></div>
+      </div>
+    </details>
   </div>
 </section>
 <section class="set" id="set-3" data-set="3">
@@ -346,21 +421,29 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
     </div>
   </header>
   <div class="wrap set-body">
-    <div class="fields">
-      <div class="field"><h3>What I built</h3><p>In-house opponent-adjusted offensive and defensive ratings for every Division I men's and women's team, updated daily, blending actual and expected points for stability and carrying a preseason prior. Team cards then split each rating into five opponent-adjusted parts (shot quality, shot making, turnovers, rebounding, free throws) that add back up to the overall number, plus style measures.</p></div>
-      <div class="field"><h3>How I tested it</h3><p>End-of-season agreement with leading public ratings (r ≈ 0.96–0.99), lower forward game-margin error than prior-season public ratings in every month, and component parts that reproduce the overall rating (r ≈ 0.97–0.99). For women's basketball, where shot-quality data doesn't exist, the card uses a different split and marks components that are mostly noise.</p></div>
-      <div class="field"><h3>Data engineering</h3><p>Replaced a manually uploaded vendor ratings file. That file had no current-season data, which silently marked every team as non-Division I and broke in-season player models; I found it, traced it and rebuilt the dependency in-house. Matching games across sources also showed that about 12% of games coded home/away were actually neutral-site, which I corrected.</p></div>
-      <div class="field"><h3>How staff use it</h3><p>Team cards with a compare overlay for scouting and matchup prep, in the same visual language as the player cards. The ratings also feed the player models, matchup grades and projections.</p></div>
+    <div class="set-row">
+      <figure class="shot">
+        <div class="shot-frame"><img src="assets/img/team-card-illus.png" width="2164" height="1140" loading="lazy" alt="Team card. Illustrative data: teams and values are made up; layout matches the production page."></div>
+        <figcaption>Team card. Illustrative data: teams and values are made up; layout matches the production page.</figcaption>
+      </figure>
+      <div class="notes">
+        <div class="valk"><h3>For the Valkyries</h3><p>A daily scouting view of every opponent: how good they are and where that strength comes from, already tuned for the women’s game.</p></div>
+        <dl class="plain">
+          <div><dt>What it does</dt><dd>Rates every team’s offense and defense after adjusting for who they have played, and splits each rating into five parts: shot quality, shot making, turnovers, rebounding and free throws.</dd></div>
+          <div><dt>How staff use it</dt><dd>Scouts compare any two teams side by side before a game to see where the matchup will be won.</dd></div>
+          <div><dt>Result</dt><dd>Agrees closely with leading public ratings and predicts future games better than last season’s public ratings in every month.</dd></div>
+        </dl>
+      </div>
     </div>
-    <figure class="shot">
-      <div class="shot-frame"><img src="assets/img/team-card-illus.png" width="2164" height="1140" loading="lazy" alt="Team card. Illustrative data: teams and values are made up; layout matches the production page."></div>
-      <div class="callout" style="aspect-ratio:310/185;background-image:url(assets/img/team-card-illus.png);background-size:698.06% auto;background-position:58.792% 4.188%" aria-hidden="true"><span>Rating, rank and the comparison team</span></div>
-      <figcaption>Team card. Illustrative data: teams and values are made up; layout matches the production page.</figcaption>
-    </figure>
-    <div class="closers">
-      <div><h3>What I learned</h3><p>Own the dependency. Once the ratings were in-house, the season stopped breaking when a file didn't get uploaded, and every downstream model got more reliable.</p></div>
-      <div><h3>For the Valkyries</h3><p>A league-wide ratings and component-card view is a natural daily scouting product, already built and tuned for the women's game.</p></div>
-    </div>
+    <details class="more">
+      <summary>How it works: method, data and testing</summary>
+      <div class="fields">
+        <div class="field"><h3>What I built</h3><p>In-house opponent-adjusted offensive and defensive ratings for every Division I men's and women's team, updated daily, blending actual and expected points for stability and carrying a preseason prior. Team cards then split each rating into five opponent-adjusted parts (shot quality, shot making, turnovers, rebounding, free throws) that add back up to the overall number, plus style measures.</p></div>
+        <div class="field"><h3>How I tested it</h3><p>End-of-season agreement with leading public ratings (r ≈ 0.96–0.99), lower forward game-margin error than prior-season public ratings in every month, and component parts that reproduce the overall rating (r ≈ 0.97–0.99). For women's basketball, where shot-quality data doesn't exist, the card uses a different split and marks components that are mostly noise.</p></div>
+        <div class="field"><h3>Data engineering</h3><p>Replaced a manually uploaded vendor ratings file. That file had no current-season data, which silently marked every team as non-Division I and broke in-season player models; I found it, traced it and rebuilt the dependency in-house. Matching games across sources also showed that about 12% of games coded home/away were actually neutral-site, which I corrected.</p></div>
+        <div class="field"><h3>What I learned</h3><p>Own the dependency. Once the ratings were in-house, the season stopped breaking when a file didn't get uploaded, and every downstream model got more reliable.</p></div>
+      </div>
+    </details>
   </div>
 </section>
 <section class="set" id="set-4" data-set="4">
@@ -375,21 +458,29 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
     </div>
   </header>
   <div class="wrap set-body">
-    <div class="fields">
-      <div class="field"><h3>What I built</h3><p>Clustered players (and lineups) with Gaussian mixture and archetypal-analysis models into seven offensive roles (lead guard, shot creator, spot-up shooter, movement shooter, rim runner, post scorer, playmaking big) and six defensive roles (point of attack, switch defender, help and closeout, off-ball wing, rim anchor, ball hawk) from tracking-derived tendencies. Each player gets a blend of roles rather than a single label, plus a within-role skill grade adjusted for opponent quality.</p></div>
-      <div class="field"><h3>How I tested it</h3><p>Chose the number of roles on both explained variance and whether coaches would recognize them; checked that roles are stable across seasons and that production grades reproduce development runs (r ≥ 0.97). Where a grade is weak (some defensive roles have too few reliable events to grade most players), the output says so instead of reporting a confident number.</p></div>
-      <div class="field"><h3>Data engineering</h3><p>Built possession-level features from tracking (how a player's possessions start and end, where and how they are defended, what their defender is doing) across ~8,000 player-seasons on each side of the ball, with saved scaling and reference files so grades stay comparable from year to year.</p></div>
-      <div class="field"><h3>How staff use it</h3><p>Gave staff a shared vocabulary for scouting and recruiting ("we need a point-of-attack defender who can also guard off the ball"), presented as a deck with example players for every role. Roles also feed the matchup grades, portal fit and lineup work.</p></div>
+    <div class="set-row">
+      <figure class="shot">
+        <div class="shot-frame"><img src="assets/img/roles.png" width="2204" height="1036" loading="lazy" alt="Role profiles and role blends. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
+        <figcaption>Role profiles and role blends. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
+      </figure>
+      <div class="notes">
+        <div class="valk"><h3>For the Valkyries</h3><p>A shared language for how each player is used, built from league tracking data, plus a lighter version for scouting college prospects.</p></div>
+        <dl class="plain">
+          <div><dt>What it does</dt><dd>Groups players into seven offensive and six defensive roles based on what they actually do on the floor, then grades how well each player fills their role.</dd></div>
+          <div><dt>How staff use it</dt><dd>Coaches and scouts use the roles and example players to describe needs, such as “a point-of-attack defender who can also guard off the ball.”</dd></div>
+          <div><dt>Result</dt><dd>Roles hold steady from season to season, so a grade means the same thing every year.</dd></div>
+        </dl>
+      </div>
     </div>
-    <figure class="shot solo">
-      <div class="shot-frame"><img src="assets/img/roles.png" width="2204" height="1036" loading="lazy" alt="Role profiles and role blends. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
-      
-      <figcaption>Role profiles and role blends. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
-    </figure>
-    <div class="closers">
-      <div><h3>What I learned</h3><p>A role model only works if coaches recognize the players in it. Example players for each role did more for adoption than any fit statistic.</p></div>
-      <div><h3>For the Valkyries</h3><p>On league tracking data the same approach yields WNBA roles; with college play-by-play and shot locations, a lighter version can describe draft prospects.</p></div>
-    </div>
+    <details class="more">
+      <summary>How it works: method, data and testing</summary>
+      <div class="fields">
+        <div class="field"><h3>What I built</h3><p>Clustered players (and lineups) with Gaussian mixture and archetypal-analysis models into seven offensive roles (lead guard, shot creator, spot-up shooter, movement shooter, rim runner, post scorer, playmaking big) and six defensive roles (point of attack, switch defender, help and closeout, off-ball wing, rim anchor, ball hawk) from tracking-derived tendencies. Each player gets a blend of roles rather than a single label, plus a within-role skill grade adjusted for opponent quality.</p></div>
+        <div class="field"><h3>How I tested it</h3><p>Chose the number of roles on both explained variance and whether coaches would recognize them; checked that roles are stable across seasons and that production grades reproduce development runs (r ≥ 0.97). Where a grade is weak (some defensive roles have too few reliable events to grade most players), the output says so instead of reporting a confident number.</p></div>
+        <div class="field"><h3>Data engineering</h3><p>Built possession-level features from tracking (how a player's possessions start and end, where and how they are defended, what their defender is doing) across ~8,000 player-seasons on each side of the ball, with saved scaling and reference files so grades stay comparable from year to year.</p></div>
+        <div class="field"><h3>What I learned</h3><p>A role model only works if coaches recognize the players in it. Example players for each role did more for adoption than any fit statistic.</p></div>
+      </div>
+    </details>
   </div>
 </section>
 <section class="set" id="set-5" data-set="5">
@@ -404,21 +495,29 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
     </div>
   </header>
   <div class="wrap set-body">
-    <div class="fields">
-      <div class="field"><h3>What I built</h3><p>Grades each defender against each offensive role they guard, shrunk toward sensible baselines where samples are thin, plus a versatility summary: breadth (how many roles they guard well), floor (the matchups to avoid) and switchability. Also built a zone-defense detector from how often defensive assignments change, because the tracking feed has no zone flag.</p></div>
-      <div class="field"><h3>How I tested it</h3><p>On-ball events link to the correct assignment 94–97% of the time. Help events are lower by nature, so help components are graded on the role the defender was assigned to while helping. The zone detector agrees with known zone teams: programs that played zone rank near the top in those seasons and drop in seasons when they stopped.</p></div>
-      <div class="field"><h3>Data engineering</h3><p>The key decision was to credit each event (drive, contest, closeout, foul) to whoever the defender was assigned to at that moment, not to their longest matchup of the possession. That meant frame-level event-to-assignment linkage and exposure tables, so every grade has a real denominator. Along the way I traced a stale upstream table that had left about a fifth of guarded players with no role and cut that to under 0.1%.</p></div>
-      <div class="field"><h3>How staff use it</h3><p>A game-prep and personnel tool: who to put on an opponent's shot creator, who survives a switch onto a big, and which matchups to hide.</p></div>
+    <div class="set-row">
+      <figure class="shot">
+        <div class="shot-frame"><img src="assets/img/matchups.png" width="2152" height="1110" loading="lazy" alt="Defensive matchup grid. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
+        <figcaption>Defensive matchup grid. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
+      </figure>
+      <div class="notes">
+        <div class="valk"><h3>For the Valkyries</h3><p>Who can guard whom, who holds up on a switch and which matchups to hide, which matters even more with a short bench.</p></div>
+        <dl class="plain">
+          <div><dt>What it does</dt><dd>Grades each defender against each type of scorer they guard, and shows how versatile and switchable each defender is.</dd></div>
+          <div><dt>How staff use it</dt><dd>A game-prep grid for deciding who guards an opponent’s top scorer and which switches to avoid.</dd></div>
+          <div><dt>Result</dt><dd>Credits each on-ball play to the right defender 94–97% of the time.</dd></div>
+        </dl>
+      </div>
     </div>
-    <figure class="shot">
-      <div class="shot-frame"><img src="assets/img/matchups.png" width="2152" height="1110" loading="lazy" alt="Defensive matchup grid. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
-      <div class="callout" style="aspect-ratio:334/409;background-image:url(assets/img/matchups.png);background-size:644.31% auto;background-position:88.174% 29.957%" aria-hidden="true"><span>Breadth and weakest matchup</span></div>
-      <figcaption>Defensive matchup grid. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
-    </figure>
-    <div class="closers">
-      <div><h3>What I learned</h3><p>Thin samples are the whole problem in matchup data. Showing sample size and shrinkage openly earned more trust than a cleaner-looking grid would have.</p></div>
-      <div><h3>For the Valkyries</h3><p>Ready for league tracking data. With short benches, knowing who survives a switch and which matchups to hide matters more.</p></div>
-    </div>
+    <details class="more">
+      <summary>How it works: method, data and testing</summary>
+      <div class="fields">
+        <div class="field"><h3>What I built</h3><p>Grades each defender against each offensive role they guard, shrunk toward sensible baselines where samples are thin, plus a versatility summary: breadth (how many roles they guard well), floor (the matchups to avoid) and switchability. Also built a zone-defense detector from how often defensive assignments change, because the tracking feed has no zone flag.</p></div>
+        <div class="field"><h3>How I tested it</h3><p>On-ball events link to the correct assignment 94–97% of the time. Help events are lower by nature, so help components are graded on the role the defender was assigned to while helping. The zone detector agrees with known zone teams: programs that played zone rank near the top in those seasons and drop in seasons when they stopped.</p></div>
+        <div class="field"><h3>Data engineering</h3><p>The key decision was to credit each event (drive, contest, closeout, foul) to whoever the defender was assigned to at that moment, not to their longest matchup of the possession. That meant frame-level event-to-assignment linkage and exposure tables, so every grade has a real denominator. Along the way I traced a stale upstream table that had left about a fifth of guarded players with no role and cut that to under 0.1%.</p></div>
+        <div class="field"><h3>What I learned</h3><p>Thin samples are the whole problem in matchup data. Showing sample size and shrinkage openly earned more trust than a cleaner-looking grid would have.</p></div>
+      </div>
+    </details>
   </div>
 </section>
 <section class="set" id="set-6" data-set="6">
@@ -433,21 +532,29 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
     </div>
   </header>
   <div class="wrap set-body">
-    <div class="fields">
-      <div class="field"><h3>What I built</h3><p>An expected possession value model on player tracking. At every touch it estimates what the possession is worth given where all ten players and the ball are, the shot clock and the game state. The change in value across each touch, pass and shot is credited to the players involved, and the credits add up exactly to the possession. Shot results are replaced with an in-house shot-quality estimate, so a good look that rims out still counts as a good decision.</p></div>
-      <div class="field"><h3>How I tested it</h3><p>Season-held-out testing and calibration by shot clock. A leakage audit caught a vendor field that quietly encoded the shot result; I removed it from every model that used it. The skill measures are far more stable year to year than scoring efficiency (passing value r ≈ 0.72, shot decisions ≈ 0.63, against ≈ 0.42 for points per shot). As an input to the impact rating it added nothing, so it is positioned as a coaching and development tool rather than a rating.</p></div>
-      <div class="field"><h3>Data engineering</h3><p>About 4 million touches per season over six seasons, joined to tracking at 25 frames per second, with court direction normalized and spatial features computed for every touch: a 45-million-row feature table, built and trained on a laptop through careful sampling.</p></div>
-      <div class="field"><h3>How staff use it</h3><p>Built for the film room: possession ledgers showing where value was created or lost on each touch, so a coach can jump from a number to the clip behind it. Follow-on work on passing duos found that role fit is the big, portable effect; true pair chemistry is real but small.</p></div>
+    <div class="set-row">
+      <figure class="shot">
+        <div class="shot-frame"><img src="assets/img/ledger.png" width="2142" height="890" loading="lazy" alt="Possession ledger. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
+        <figcaption>Possession ledger. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
+      </figure>
+      <div class="notes">
+        <div class="valk"><h3>For the Valkyries</h3><p>Film-room ledgers that show which passes, drives and shot choices created value, for player development and game review.</p></div>
+        <dl class="plain">
+          <div><dt>What it does</dt><dd>Values every touch of a possession from where all ten players and the ball are, so a good decision counts even when the shot misses.</dd></div>
+          <div><dt>How staff use it</dt><dd>Coaches go from a number to the clip behind it to show a player where value was created or lost.</dd></div>
+          <div><dt>Result</dt><dd>Passing and shot-decision skill repeat from year to year far more than scoring efficiency does, so they measure skill rather than luck.</dd></div>
+        </dl>
+      </div>
     </div>
-    <figure class="shot">
-      <div class="shot-frame"><img src="assets/img/ledger.png" width="2142" height="890" loading="lazy" alt="Possession ledger. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
-      <div class="callout" style="aspect-ratio:348/397;background-image:url(assets/img/ledger.png);background-size:615.52% auto;background-position:86.566% 41.176%" aria-hidden="true"><span>Each touch&#x27;s credit, summing to +0.29</span></div>
-      <figcaption>Possession ledger. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
-    </figure>
-    <div class="closers">
-      <div><h3>What I learned</h3><p>A model can be good and still not belong in the rating. Deciding where a model is useful is part of building it.</p></div>
-      <div><h3>For the Valkyries</h3><p>The same pipeline runs on WNBA tracking data, where shot-decision and passing value feed player development and film sessions.</p></div>
-    </div>
+    <details class="more">
+      <summary>How it works: method, data and testing</summary>
+      <div class="fields">
+        <div class="field"><h3>What I built</h3><p>An expected possession value model on player tracking. At every touch it estimates what the possession is worth given where all ten players and the ball are, the shot clock and the game state. The change in value across each touch, pass and shot is credited to the players involved, and the credits add up exactly to the possession. Shot results are replaced with an in-house shot-quality estimate, so a good look that rims out still counts as a good decision.</p></div>
+        <div class="field"><h3>How I tested it</h3><p>Season-held-out testing and calibration by shot clock. A leakage audit caught a vendor field that quietly encoded the shot result; I removed it from every model that used it. The skill measures are far more stable year to year than scoring efficiency (passing value r ≈ 0.72, shot decisions ≈ 0.63, against ≈ 0.42 for points per shot). As an input to the impact rating it added nothing, so it is positioned as a coaching and development tool rather than a rating.</p></div>
+        <div class="field"><h3>Data engineering</h3><p>About 4 million touches per season over six seasons, joined to tracking at 25 frames per second, with court direction normalized and spatial features computed for every touch: a 45-million-row feature table, built and trained on a laptop through careful sampling.</p></div>
+        <div class="field"><h3>What I learned</h3><p>A model can be good and still not belong in the rating. Deciding where a model is useful is part of building it.</p></div>
+      </div>
+    </details>
   </div>
 </section>
 <section class="set" id="set-7" data-set="7">
@@ -462,70 +569,74 @@ footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);
     </div>
   </header>
   <div class="wrap set-body">
-    <div class="fields">
-      <div class="field"><h3>What I built</h3><p>Three connected tools. An identity layer matches official portal entries to tracking and stats records. A market board ranks every entrant by projected impact at the next school, adjusted for the strength of the team they land on. A retention model scores how likely each rostered player is to enter the portal. A fourth piece audits a program's past transfer classes against conference peers after adjusting for program strength.</p></div>
-      <div class="field"><h3>How I tested it</h3><p>Tested on three portal cycles against what transfers actually did the next season, controlling for the destination team. The board added real predictive value over recruiting-service ratings and box-score metrics, and matched the best commercial player rating while covering every entrant rather than only the ones it rates. Within the same recruiting-service tier, the board's top half produced about one point per 100 possessions more impact. The retention model is watch-list grade (AUC ≈ 0.69), and I present it that way.</p></div>
-      <div class="field"><h3>Data engineering</h3><p>Portal records carry names and schools, not player IDs, and legal names often differ from playing names. I built a staged matcher (exact name, nickname, fuzzy match, prior-season team, sat-out years) that puts a confidence tier on every link. It links 90% of entries and finds 98% of players who actually changed teams; the existing cross-source linkage caught about 20%.</p></div>
-      <div class="field"><h3>How staff use it</h3><p>Built around the spring transfer window: a ranked board with confidence tiers and role context, and a retention watch list for the current roster. The class audit gives decision-makers an honest read on past selection: whether a program picks better or worse than its peers once program strength is accounted for.</p></div>
+    <div class="set-row">
+      <figure class="shot">
+        <div class="shot-frame"><img src="assets/img/portal.png" width="2204" height="1028" loading="lazy" alt="Market board, as built for the college transfer window. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
+        <figcaption>Market board, as built for the college transfer window. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
+      </figure>
+      <div class="notes">
+        <div class="valk"><h3>For the Valkyries</h3><p>Free agency, expansion and draft decisions built on one player record across college, international and league data, with projected impact on your roster.</p></div>
+        <dl class="plain">
+          <div><dt>What it does</dt><dd>Links every transfer-portal entry to its player record, projects each player’s impact at a new team and flags who on the current roster may leave.</dd></div>
+          <div><dt>How staff use it</dt><dd>A ranked board for the spring transfer window, with confidence levels, role fit and a retention watch list.</dd></div>
+          <div><dt>Result</dt><dd>Links 90% of portal entries (up from 20% before) and matches the best commercial rating while covering every player.</dd></div>
+        </dl>
+      </div>
     </div>
-    <figure class="shot">
-      <div class="shot-frame"><img src="assets/img/portal.png" width="2204" height="1028" loading="lazy" alt="Market board, as built for the college transfer window. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
-      <div class="callout" style="aspect-ratio:380/405;background-image:url(assets/img/portal.png);background-size:580.00% auto;background-position:61.623% 39.326%" aria-hidden="true"><span>Market tier against the projection</span></div>
-      <figcaption>Market board, as built for the college transfer window. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
-    </figure>
-    <div class="closers">
-      <div><h3>What I learned</h3><p>The honest answer to "is this better than the vendor?" was "as a ranking, about the same." The value is owning an as-of model that connects to eligibility, role, fit and retention, so I steered the next work there instead of polishing the ranking.</p></div>
-      <div><h3>For the Valkyries</h3><p>Free agency, expansion and draft decisions: identity linkage across college, international and league data, projected impact on the new team, and a comparison with market consensus.</p></div>
-    </div>
+    <details class="more">
+      <summary>How it works: method, data and testing</summary>
+      <div class="fields">
+        <div class="field"><h3>What I built</h3><p>Three connected tools. An identity layer matches official portal entries to tracking and stats records. A market board ranks every entrant by projected impact at the next school, adjusted for the strength of the team they land on. A retention model scores how likely each rostered player is to enter the portal. A fourth piece audits a program's past transfer classes against conference peers after adjusting for program strength.</p></div>
+        <div class="field"><h3>How I tested it</h3><p>Tested on three portal cycles against what transfers actually did the next season, controlling for the destination team. The board added real predictive value over recruiting-service ratings and box-score metrics, and matched the best commercial player rating while covering every entrant rather than only the ones it rates. Within the same recruiting-service tier, the board's top half produced about one point per 100 possessions more impact. The retention model is watch-list grade (AUC ≈ 0.69), and I present it that way.</p></div>
+        <div class="field"><h3>Data engineering</h3><p>Portal records carry names and schools, not player IDs, and legal names often differ from playing names. I built a staged matcher (exact name, nickname, fuzzy match, prior-season team, sat-out years) that puts a confidence tier on every link. It links 90% of entries and finds 98% of players who actually changed teams; the existing cross-source linkage caught about 20%.</p></div>
+        <div class="field"><h3>What I learned</h3><p>The honest answer to "is this better than the vendor?" was "as a ranking, about the same." The value is owning an as-of model that connects to eligibility, role, fit and retention, so I steered the next work there instead of polishing the ranking.</p></div>
+      </div>
+    </details>
   </div>
 </section>
 
 <section class="how" id="how" aria-labelledby="how-h">
   <div class="wrap">
     <h2 id="how-h" class="sec-h">How I work</h2>
-    <p class="lede">How the models run in production, and how each one is checked before staff see it.</p>
-    <ol class="pipe">
-<li><span class="pnode">1</span><strong>Sources</strong><span>Hudl, SkillCorner, Genius, PFF, StatsBomb, Wyscout, 247, NCAA portal</span></li>
-<li><span class="pnode">2</span><strong>Warehouse</strong><span>Incremental transforms; keys tested for duplicates and nulls</span></li>
-<li><span class="pnode">3</span><strong>Model jobs</strong><span>Event-driven (Lambda, SQS); containerized Python and R on SageMaker</span></li>
-<li><span class="pnode">4</span><strong>Published tables</strong><span>Dated, versioned, backfilled to any past date</span></li>
-<li><span class="pnode">5</span><strong>Staff products</strong><span>Cards, boards, projection pages, film ledgers</span></li>
+    <p class="lede">Every model goes through the same three steps before a coach sees a number.</p>
+    <ol class="pipe pipe3">
+<li><span class="pnode">1</span><h3>Get the data right</h3><p>I bring in tracking, play-by-play, recruiting and portal data, link each player to a single record across sources, and test every table before a model touches it.</p><p class="ex"><b>Example</b> Matching games across sources showed that about 12% were coded home or away when they were really neutral-site, which had been skewing every team rating.</p></li>
+<li><span class="pnode">2</span><h3>Prove it works before anyone relies on it</h3><p>Every model is tested only on data it couldn’t have seen, and it has to beat the model it replaces. Ideas that don’t hold up are written up and shelved.</p><p class="ex"><b>Example</b> I tested aging curves, injury adjustments and lineup “synergy” scores; none improved the predictions, so none shipped.</p></li>
+<li><span class="pnode">3</span><h3>Put it in staff hands and keep it running</h3><p>Models run automatically when new data arrives, every published number can be traced back to any past date, and results reach staff as cards, boards and film tools rather than spreadsheets. I also mentor new-grad hires on shipping their own models this way.</p><p class="ex"><b>Example</b> The platform runs 39 models across six sports, and profiling cut its running costs by 22%.</p></li>
     </ol>
-    <div class="cols">
-      <div><h3 class="sub-h">Standards every model meets</h3><ul><li><strong>Forward in time only.</strong> Every backtest uses only what was known on the date being scored.</li>
+    <details class="more">
+      <summary>Technical detail: the production path, standards and checks</summary>
+      <div class="cols">
+        <div>
+          <h3 class="sub-h">The production path</h3><ol class="pathlist"><li><b>Sources:</b> Hudl, SkillCorner, Genius, PFF, StatsBomb, Wyscout, 247, NCAA portal</li>
+<li><b>Warehouse:</b> Incremental transforms; keys tested for duplicates and nulls</li>
+<li><b>Model jobs:</b> Event-driven (Lambda, SQS); containerized Python and R on SageMaker</li>
+<li><b>Published tables:</b> Dated, versioned, backfilled to any past date</li>
+<li><b>Staff products:</b> Cards, boards, projection pages, film ledgers</li></ol>
+          <h3 class="sub-h sub-h-next">Standards every model meets</h3><ul><li><strong>Forward in time only.</strong> Every backtest uses only what was known on the date being scored.</li>
 <li><strong>Compare against the incumbent.</strong> New models are compared with the production model or the best public alternative.</li>
 <li><strong>Reliability before accuracy.</strong> If a measure doesn't repeat (split-half, year to year), it's described as noise, not skill.</li>
 <li><strong>Calibrate probabilities.</strong> Intervals and win probabilities are checked against how often they come true.</li>
 <li><strong>Audit for leakage.</strong> Any input that could carry the answer is checked before results are trusted.</li>
-<li><strong>Report the nulls.</strong> Ideas that don't help out of sample are written up and shelved.</li></ul></div>
-      <div>
-        <h3 class="sub-h">Problems caught by checking outputs</h3><ul><li>A vendor field that quietly encoded the shot result, inflating every shot-quality model that used it.</li>
+<li><strong>Report the nulls.</strong> Ideas that don't help out of sample are written up and shelved.</li></ul>
+        </div>
+        <div>
+          <h3 class="sub-h">Problems caught by checking outputs</h3><ul><li>A vendor field that quietly encoded the shot result, inflating every shot-quality model that used it.</li>
 <li>About 12% of games coded home/away that were really neutral-site, biasing every team rating.</li>
 <li>A missing upstream file that marked a whole season's teams as non-Division I and zeroed player ratings.</li>
 <li>A stale upstream table that left a fifth of guarded players with no role in the matchup model.</li></ul>
-        <h3 class="sub-h sub-h-next">Selected engineering work</h3><ul><li>Core engineer on a platform serving 39 production models across six sports; I own the basketball stack end to end.</li>
+          <h3 class="sub-h sub-h-next">Selected engineering work</h3><ul><li>Core engineer on a platform serving 39 production models across six sports; I own the basketball stack end to end.</li>
 <li>A containerized path for shipping researchers' R and Python code to production, and mentoring new-grad hires on it.</li>
 <li>A sparse ridge solver with refit-free cross-validation, plus profiling that cut overall production model costs 22%.</li>
 <li>Infrastructure as code with code review on every change, and backfills so any published number can be reproduced.</li></ul>
+          <h3 class="sub-h sub-h-next">Tested and shelved</h3><p class="shelf">Aging curves for the impact rating · In-house shot quality as an impact-rating input · Duo "synergy" from lineup margins · Possession value as an impact-rating input · Injury/availability adjustments to projections. Each was a measured "no out-of-sample gain," written up rather than shipped.</p>
+        </div>
       </div>
-    </div>
-    <div class="shelved"><h3 class="sub-h">Tested and shelved</h3><p>Aging curves for the impact rating · In-house shot quality as an impact-rating input · Duo "synergy" from lineup margins · Possession value as an impact-rating input · Injury/availability adjustments to projections. Each was a measured "no out-of-sample gain," written up rather than shipped.</p></div>
+    </details>
   </div>
 </section>
 
-<section class="block wrap first-grid" id="first" aria-labelledby="first-h">
-  <div class="first-head">
-    <h2 id="first-h">What I would build first</h2>
-    <p class="lede">In dependency order: each step ships something usable and later steps reuse earlier ones. Most of the method work is already done and validated; the job is adapting it to league data.</p>
-  </div>
-  <ol class="steps">
-<li><span class="pnode">1</span><div><h3>Data audit and identity linkage</h3><p>League tracking and play-by-play, NCAA women's history and whatever international data exists, linked to one player ID with confidence tiers. Everything else depends on this.</p></div></li>
-<li><span class="pnode">2</span><div><h3>WNBA player impact rating</h3><p>League plus-minus data with a learned prior; rookies start from their college impact, so day-one ratings aren't blank. Ships with "when to trust it" guidance sized to a ~40-game season.</p></div></li>
-<li><span class="pnode">3</span><div><h3>Draft board</h3><p>Women's college impact, role and production translated to WNBA outcomes and validated on past drafts before anyone relies on it.</p></div></li>
-<li><span class="pnode">4</span><div><h3>Team ratings, opponent cards and playoff simulator</h3><p>Daily, built on the women's-game ratings and season simulator I've already validated, with possession-level game simulation of the kind I built at NBA scale for ESPN Bet.</p></div></li>
-<li><span class="pnode">5</span><div><h3>Tracking layer for game prep and development</h3><p>Roles, matchup grades and possession value on league tracking data, delivered through film-room workflows.</p></div></li>
-  </ol>
-</section>
+
 
 <section class="prior block" aria-label="Background">
   <div class="wrap cols">
