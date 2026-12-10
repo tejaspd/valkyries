@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tejas Priyadarshan · Basketball data science and engineering</title>
+<meta name="description" content="Player impact, team ratings, projections and matchup models for men's and women's basketball. Prepared for the Golden State Valkyries.">
+<meta name="robots" content="noindex, nofollow">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/big-shoulders-display-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/big-shoulders-display-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/archivo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/archivo-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  --floor:#b896d4;      /* Valkyrie violet, the court */
+  --floor-deep:#a582c6; /* floor in shade, for hover */
+  --ink:#0b0a0d;
+  --ink-floor:#2a1d3b;  /* secondary text on the floor, tinted from violet */
+  --stock:#ffffff;
+  --stock-soft:#f5f1f9;
+  --ink-stock:#45385a;  /* secondary text on stock */
+  --gold:#ba965b;
+  --line:3px;
+  --display:"Big Shoulders Display","Arial Narrow",sans-serif;
+  --text:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --wrap:min(1320px, 100% - 2*clamp(20px,4vw,56px));
+  --wrap-vw:min(1320px, 100vw - 2*clamp(20px,4vw,56px));
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-color:var(--ink) var(--floor);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--stock);color:var(--ink);font:400 1.0625rem/1.55 var(--text);font-variant-numeric:tabular-nums;caret-color:var(--ink)}
+::selection{background:var(--ink);color:var(--floor)}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration-thickness:2px;text-underline-offset:.22em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 6px var(--gold)}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;margin:0;line-height:.92;letter-spacing:-.005em;text-wrap:balance}
+p{margin:0}
+.wrap{width:var(--wrap);margin-inline:auto}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:9;background:var(--stock);padding:8px 12px}
+
+/* ---------- hero: the half court ---------- */
+.hero{position:relative;background:var(--floor);min-height:max(100svh,720px);display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.court{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:visible}
+.sets-wrap{position:relative}
+/* WNBA three-point line, to scale: a circle centred on the rim (R = list width + 75px = 22'1.75"),
+   clipped where the straight 22ft corner lines take over (0.114R in front of the rim, 0.993R to each
+   side). The baseline sits 0.237R behind the rim, just past the viewport edge. */
+.court3{position:absolute;z-index:-1;width:calc(2 * (100% + 75px));aspect-ratio:1;left:calc((100vw - var(--wrap-vw)) / 2 - 132px);top:50%;transform:translateY(-50%);pointer-events:none}
+.court3 .arc{position:absolute;inset:0;border:var(--line) solid var(--ink);border-radius:50%;clip-path:inset(0 55.7% 0 0)}
+.court3 .corner{position:absolute;left:44.3%;right:38.15%;border-top:var(--line) solid var(--ink)}
+.court3 .top{top:.35%}.court3 .bot{top:99.65%;margin-top:calc(-1 * var(--line))}
+.court3 .board{position:absolute;left:52.82%;top:43.2%;height:13.55%;border-left:var(--line) solid var(--ink)}
+.court3 .rim{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border:5px solid var(--gold);border-radius:50%}
+.court-strip{display:none;width:100%;max-width:420px;height:auto;margin:0 0 18px}
+.court-strip .sl{stroke:var(--ink)}.court-strip .sr{stroke:var(--gold);stroke-width:4;fill:none}
+.court .ln{fill:none;stroke:var(--ink);stroke-width:var(--line);vector-effect:non-scaling-stroke}
+.court .rim{fill:none;stroke:var(--gold);stroke-width:5;vector-effect:non-scaling-stroke}
+.nav{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-block:26px}
+.nav .me{font:800 1.35rem/1 var(--display);text-transform:uppercase;letter-spacing:.02em;text-decoration:none}
+.nav ul{display:flex;gap:clamp(14px,2.4vw,32px);list-style:none;margin:0;padding:0;font-weight:600;font-size:.95rem}
+.nav a{text-decoration:none;background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 2px no-repeat;transition:background-size .35s var(--ease)}
+.nav a:hover{background-size:100% 2px}
+.hero-grid{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(64px,8vw,120px);align-items:center;padding-block:clamp(24px,5vh,64px)}
+.hero h1{font-size:clamp(3.4rem,8.4vw,6rem);margin-bottom:.32em}
+.hero .role{font:700 clamp(1.25rem,1.9vw,1.6rem)/1.2 var(--text);margin-bottom:.7em}
+.hero .sum{max-width:58ch;color:var(--ink-floor);font-size:1.075rem}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:2rem}
+.btn{display:inline-flex;align-items:center;gap:.6em;background:var(--ink);color:var(--stock);text-decoration:none;font:700 1.0625rem/1 var(--text);padding:1.05em 1.5em;transition:background .25s var(--ease),color .25s var(--ease)}
+.btn svg{width:1.1em;height:1.1em;stroke:currentColor;stroke-width:2.2;fill:none;transition:transform .35s var(--ease)}
+.btn:hover{background:var(--gold);color:var(--ink)}.btn:hover svg{transform:translateX(4px)}
+.addr{font-weight:600}
+.sets{list-style:none;margin:0;padding:0;counter-reset:s}
+.sets li{border-top:var(--line) solid var(--ink)}
+.sets li:last-child{border-bottom:var(--line) solid var(--ink)}
+.sets a{display:grid;grid-template-columns:2.2em 1fr;align-items:baseline;gap:.4em;padding:.62em 0;text-decoration:none;font-weight:600;font-size:clamp(1rem,1.3vw,1.15rem);transition:padding .3s var(--ease),background .3s var(--ease)}
+.sets .ix{font:900 1.7em/1 var(--display)}
+.sets a:hover{background:var(--floor-deep);padding-left:.5em}
+.baseline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px;padding-block:18px 26px;border-top:var(--line) solid var(--ink);font-size:.95rem}
+.baseline .res{font-weight:600;max-width:calc(50% + 100px)}
+.baseline .res span{white-space:nowrap}
+.baseline .res span:not(:last-child)::after{content:"·";margin:0 .7em;font-weight:400}
+.baseline .for{color:var(--ink-floor)}
+
+/* ---------- rail ---------- */
+.rail{position:fixed;left:max(6px, calc((100vw - var(--wrap-vw)) / 2 - 44px));top:50%;transform:translateY(-50%);z-index:5;list-style:none;margin:0;padding:0;display:none;flex-direction:column;gap:8px;opacity:0;transition:opacity .4s var(--ease)}
+.rail.on{opacity:1}
+.rail a{display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;background:var(--stock);font:800 .95rem/1 var(--display);text-decoration:none;transition:background .25s var(--ease)}
+.rail a[aria-current="true"]{background:var(--floor)}
+@media (min-width:1200px){.rail{display:flex}}
+
+/* ---------- fit ---------- */
+.fit{padding-block:clamp(64px,10vw,120px) clamp(48px,7vw,88px)}
+.fit h2,.block h2,.sec-h{font-size:clamp(2.4rem,5vw,4rem);margin-bottom:.5em}
+.sub-h{font-size:1.2rem;letter-spacing:.03em;margin-bottom:.8em}.sub-h-next{margin-top:1.6em}
+.fit ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,4vw,64px)}
+.fit li{border-top:var(--line) solid var(--ink);padding-top:14px;max-width:62ch;color:var(--ink-stock)}
+.fit li strong{color:var(--ink)}
+.fit .intro{max-width:66ch;color:var(--ink-stock);margin:-.6em 0 2.2em}
+
+/* ---------- a set ---------- */
+.set-head{background:var(--floor);border-top:var(--line) solid var(--ink)}
+.set-head-in{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(260px,420px);gap:clamp(16px,3vw,48px);align-items:center;padding-block:clamp(28px,4vw,48px)}
+.set-num{font:900 clamp(4.5rem,9vw,6rem)/.8 var(--display)}
+.set-title h2{font-size:clamp(2rem,4vw,3.4rem);margin-bottom:.35em}
+.set-title .q{font-size:clamp(1.1rem,1.5vw,1.3rem);line-height:1.4;color:var(--ink-floor);max-width:48ch}
+.play{width:100%;height:auto;overflow:visible}
+.play-legend{display:none;margin-top:10px;font-weight:600;font-size:.95rem;line-height:1.45;color:var(--ink)}
+.play .ln{fill:none;stroke:var(--ink);stroke-width:var(--line);stroke-linecap:round}
+.play .dash{stroke-dasharray:9 8}
+.play .o{fill:var(--floor);stroke:var(--ink);stroke-width:var(--line)}
+.play .n{font:900 20px var(--display);text-anchor:middle;fill:var(--ink)}
+.play .rim{fill:none;stroke:var(--gold);stroke-width:5}
+.play .dot{stroke-dasharray:2 7}
+.play .d{fill:var(--ink)}
+.play .ring{fill:none;stroke:var(--ink);stroke-width:var(--line);stroke-dasharray:9 8}
+.play .note{font:600 14px var(--text);fill:var(--ink-floor);text-anchor:middle}
+.play .lab text{font:600 15px var(--text);fill:var(--ink);letter-spacing:.01em}
+.play .trace,.court .trace{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:0}
+.set-body{padding-block:clamp(40px,6vw,72px) clamp(56px,8vw,96px)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(28px,4vw,64px)}
+.field h3,.closers h3,.block h3{font-size:1.2rem;letter-spacing:.03em;margin-bottom:.55em}
+.field p{max-width:64ch;color:var(--ink-stock)}
+.shot{position:relative;margin:clamp(40px,5vw,64px) 0 0;display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,23vw,340px);gap:clamp(20px,2.4vw,36px);align-items:start}
+.shot figcaption{grid-column:1/-1}
+.shot-frame{border:var(--line) solid var(--ink);background:var(--stock-soft);padding:clamp(8px,1.2vw,16px)}
+.shot-frame img{width:100%;max-height:640px;object-fit:contain}
+.callout{position:relative;width:100%;border:var(--line) solid var(--ink);background-color:var(--stock);background-repeat:no-repeat;margin-bottom:3.2em}
+.shot.solo{grid-template-columns:1fr}
+.callout span{position:absolute;left:-3px;right:-3px;top:100%;background:var(--ink);color:var(--stock);font:600 .8rem/1.3 var(--text);padding:7px 10px}
+.callout::before{content:"Detail";position:absolute;left:-3px;bottom:100%;background:var(--floor);border:var(--line) solid var(--ink);border-bottom:0;font:800 .78rem/1 var(--display);text-transform:uppercase;letter-spacing:.06em;padding:5px 8px 4px}
+.shot figcaption{margin-top:12px;font-size:.88rem;color:var(--ink-stock);max-width:80ch}
+.closers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(28px,4vw,64px);margin-top:clamp(40px,5vw,60px)}
+.closers>div{border-top:var(--line) solid var(--ink);padding-top:14px}
+.closers p{max-width:62ch;color:var(--ink-stock)}
+
+/* ---------- how I work ---------- */
+.how{background:var(--floor);border-top:var(--line) solid var(--ink);padding-block:clamp(64px,9vw,112px)}
+.how .lede{max-width:62ch;color:var(--ink-floor);margin:-.4em 0 2.4em}
+.pipe{list-style:none;margin:0 0 clamp(48px,6vw,72px);padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;position:relative}
+.pipe::before{content:"";position:absolute;left:22px;right:22px;top:22px;border-top:var(--line) dashed var(--ink)}
+.pipe li{position:relative;display:flex;flex-direction:column;gap:6px}
+.pnode{display:grid;place-items:center;width:46px;height:46px;border:var(--line) solid var(--ink);border-radius:50%;background:var(--floor);font:900 1.4rem/1 var(--display);flex:none}
+.pipe strong{font:900 1.35rem/1 var(--display);text-transform:uppercase;margin-top:10px}
+.pipe span:last-child{font-size:.95rem;color:var(--ink-floor)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(28px,4vw,64px)}
+.cols ul{margin:0;padding-left:1.1em}
+.cols li{margin-bottom:.7em;max-width:62ch}
+.cols li::marker{color:var(--ink)}
+.shelved{margin-top:clamp(36px,5vw,56px);border-top:var(--line) solid var(--ink);padding-top:14px;max-width:none}
+.shelved p{color:var(--ink-floor)}
+
+/* ---------- first builds ---------- */
+.block{padding-block:clamp(64px,9vw,112px)}
+.block .lede{max-width:64ch;color:var(--ink-stock);margin:-.4em 0 2.2em}
+.first-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:start}
+.first-head{position:sticky;top:48px}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:22px;top:30px;bottom:30px;border-left:var(--line) dashed var(--ink)}
+.steps li{display:flex;gap:22px;align-items:flex-start;padding:0 0 30px;position:relative}
+.steps .pnode{background:var(--stock)}
+.steps h3{font-size:1.6rem;margin:.3em 0 .35em}
+.steps p{max-width:66ch;color:var(--ink-stock)}
+.prior{background:var(--stock-soft);border-top:var(--line) solid var(--ink)}
+.prior .cols>div>h2{font-size:clamp(2rem,3.6vw,2.8rem);margin-bottom:.6em}
+.prior ul{list-style:none;padding:0}
+.prior li{border-top:var(--line) solid var(--ink);padding-top:10px;margin-bottom:18px}
+.prior li strong{display:block;font:900 1.25rem/1.1 var(--display);text-transform:uppercase;margin-bottom:4px}
+.prior li p,.prior .also li{color:var(--ink-stock)}
+.tools{margin-top:24px;color:var(--ink-stock);font-size:.95rem}
+
+/* ---------- close ---------- */
+.close{position:relative;background:var(--floor);border-top:var(--line) solid var(--ink);overflow:hidden;isolation:isolate;padding-block:clamp(80px,12vw,150px) 0}
+.close h2{font-size:clamp(2.8rem,7vw,6rem);max-width:12ch;margin-bottom:.35em}
+.close p.note{max-width:56ch;color:var(--ink-floor);margin-bottom:2rem}
+.close .court{z-index:-1}
+.close-court{inset:auto;right:0;top:28px;width:440px;height:560px}
+.close .court-strip{max-width:300px;margin-bottom:28px}
+footer{margin-top:clamp(64px,9vw,110px);border-top:var(--line) solid var(--ink);padding-block:18px 28px;font-size:.88rem;color:var(--ink-floor);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+
+/* ---------- motion: lines are always drawn; a gold trace runs the play once ---------- */
+.trace.run{animation:trace 1.6s var(--ease) forwards}
+@keyframes trace{0%{opacity:1;stroke-dashoffset:var(--len)}70%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.trace{display:none}*{transition:none!important}}
+
+/* ---------- small screens ---------- */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr}
+  .court3,.close-court{display:none}
+  .court-strip{display:block}
+  .baseline .res{max-width:none}
+  .set-head-in{grid-template-columns:auto minmax(0,1fr)}
+  .play-wrap{grid-column:1/-1;max-width:460px}
+}
+@media (max-width:720px){
+  .nav ul{display:none}
+  .fit ul,.fields,.closers,.cols,.first-grid{grid-template-columns:1fr}
+  .play .lab,.play .note{display:none}
+  .play-legend{display:block}
+  .first-head{position:static}
+  .pipe{grid-template-columns:1fr;gap:22px}
+  .pipe::before{left:22px;right:auto;top:22px;bottom:22px;border-top:0;border-left:var(--line) dashed var(--ink)}
+  .pipe li{flex-direction:row;flex-wrap:wrap;column-gap:16px}
+  .pipe strong{margin-top:12px}
+  .pipe span:last-child{flex-basis:100%;padding-left:62px}
+  .shot{grid-template-columns:1fr}.callout{max-width:240px;margin-top:22px}
+  .baseline .res span{display:block;white-space:normal}.baseline .res span::after{content:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#set-1">Skip to the work</a>
+
+<header class="hero" id="top">
+  <nav class="nav wrap" aria-label="Main">
+    <a class="me" href="#top">Tejas Priyadarshan</a>
+    <ul>
+      <li><a href="#set-1">Work</a></li>
+      <li><a href="#how">How I work</a></li>
+      <li><a href="#first">First builds</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <div class="hero-grid wrap">
+    <div>
+      <h1>Tejas<br>Priyadarshan</h1>
+      <p class="role">Basketball data science and engineering</p>
+      <p class="sum">I build basketball models end to end: from raw player-tracking and play-by-play feeds, through the data warehouse and production model jobs, to the pages coaches and front-office staff actually open. At Pitt that includes a women's basketball stack (player impact, team ratings, game projections) built and validated on play-by-play alone, alongside tracking-based player, matchup and possession-value models. Before Pitt I built WNBA and NBA projections and led ESPN Bet's possession-level NBA simulation engine.</p>
+      <div class="cta">
+        <a class="btn" href="mailto:tejpriyadarshan@gmail.com?subject=Golden%20State%20Valkyries%20%E2%80%94%20basketball%20analytics">Email to set up a call <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+        <span class="addr">tejpriyadarshan@gmail.com</span>
+      </div>
+    </div>
+    <nav aria-label="The work" class="sets-wrap">
+      <div class="court3" aria-hidden="true"><span class="arc"></span><span class="corner top"></span><span class="corner bot"></span><span class="board"></span><span class="rim"></span></div>
+      <svg class="court-strip" viewBox="-4 8 508 286" aria-hidden="true"><g fill="none" stroke-width="3"><path class="sl" d="M0,290 L500,290"/><path class="sl" d="M30,290 L30,212.2 A221.5,221.5 0 0,1 470,212.2 L470,290"/><path class="sl" d="M170,290 L170,100 L330,100 L330,290"/><path class="sl" d="M190,100 A60,60 0 0,1 310,100"/><path class="sl" d="M220,251 L280,251"/><circle class="sr" cx="250" cy="237.5" r="9"/></g></svg>
+      <ol class="sets">
+<li><a href="#set-1"><span class="ix">1</span><span>Player impact rating</span></a></li>
+<li><a href="#set-2"><span class="ix">2</span><span>Game projections and season simulator</span></a></li>
+<li><a href="#set-3"><span class="ix">3</span><span>Team ratings and team cards</span></a></li>
+<li><a href="#set-4"><span class="ix">4</span><span>Offensive and defensive roles</span></a></li>
+<li><a href="#set-5"><span class="ix">5</span><span>Defensive matchup grades</span></a></li>
+<li><a href="#set-6"><span class="ix">6</span><span>Possession value from tracking</span></a></li>
+<li><a href="#set-7"><span class="ix">7</span><span>Player movement and roster building</span></a></li>
+      </ol>
+    </nav>
+  </div>
+  <div class="baseline wrap">
+    <p class="res"><span>+24% next-season prediction vs. production RAPM (+39% for transfers)</span> <span>~15% lower game-margin error in the women's game</span> <span>39 production models across six sports</span></p>
+    <p class="for">Prepared for the Golden State Valkyries · December 2026</p>
+  </div>
+</header>
+
+<ol class="rail" aria-label="Sets">
+<li><a href="#set-1" data-rail="1" aria-label="Set 1: Player impact rating">1</a></li>
+<li><a href="#set-2" data-rail="2" aria-label="Set 2: Game projections and season simulator">2</a></li>
+<li><a href="#set-3" data-rail="3" aria-label="Set 3: Team ratings and team cards">3</a></li>
+<li><a href="#set-4" data-rail="4" aria-label="Set 4: Offensive and defensive roles">4</a></li>
+<li><a href="#set-5" data-rail="5" aria-label="Set 5: Defensive matchup grades">5</a></li>
+<li><a href="#set-6" data-rail="6" aria-label="Set 6: Possession value from tracking">6</a></li>
+<li><a href="#set-7" data-rail="7" aria-label="Set 7: Player movement and roster building">7</a></li>
+</ol>
+
+<main>
+<section class="fit wrap" aria-labelledby="fit-h">
+  <h2 id="fit-h">Why this fits the Valkyries</h2>
+  <p class="intro">Seven pieces of work follow. Each one shows the question staff asked, what I built, how I tested it and how it reached the people using it, then how it would carry over to the Valkyries. Methods are described at the level of the approach; I'm glad to go deeper in conversation.</p>
+  <ul>
+<li><strong>The women's game is already built.</strong> Player impact, team ratings and projections for women's college basketball, tuned to the women's game rather than copied from the men's, and a natural input for draft evaluation.</li>
+<li><strong>Short seasons need priors.</strong> With a ~40-game season and 12-player rosters, most of the value is in reading thin samples well: learned priors, stabilized stats, and honest "when to trust it" guidance.</li>
+<li><strong>Pro data, not just college.</strong> WNBA player projections at PrizePicks, and NBA tracking ingestion and possession-level simulation at ESPN Bet.</li>
+<li><strong>Local.</strong> Based in Oakland and available to work on-site.</li>
+  </ul>
+</section>
+
+
+<section class="set" id="set-1" data-set="1">
+  <header class="set-head">
+    <div class="wrap set-head-in">
+      <p class="set-num" aria-hidden="true">1</p>
+      <div class="set-title">
+        <h2>Player impact rating</h2>
+        <p class="q">How much does this player change the scoreboard, including the transfer or freshman we have barely seen?</p>
+      </div>
+      <div class="play-wrap"><svg class="play" viewBox="-14 0 548 232" role="img" aria-label="Flow: Lineup stints, Box + tracking stats, Ridge with prior, Forward tests, Impact cards"><path class="ln dash" d="M82,65 L223,111"/><path class="ln dash" d="M82,171 L223,125"/><path class="ln" d="M268,118 L347,118"/><path class="ln dash" d="M393,118 L458,118"/><circle class="o" cx="60" cy="58" r="17"/><text class="n" x="60" y="65">1</text><circle class="o" cx="60" cy="178" r="17"/><text class="n" x="60" y="185">2</text><circle class="o" cx="245" cy="118" r="17"/><text class="n" x="245" y="125">3</text><circle class="o" cx="370" cy="118" r="17"/><text class="n" x="370" y="125">4</text><circle class="rim" cx="478" cy="118" r="14"/><g class="lab"><text x="43" y="29" text-anchor="start">Lineup stints</text><text x="43" y="217" text-anchor="start">Box + tracking stats</text><text x="245" y="89" text-anchor="middle">Ridge with prior</text><text x="370" y="157" text-anchor="middle">Forward tests</text><text x="492" y="92" text-anchor="end">Impact cards</text></g></svg><p class="play-legend">Lineup stints + box and tracking stats → ridge with prior → forward tests → impact cards</p></div>
+    </div>
+  </header>
+  <div class="wrap set-body">
+    <div class="fields">
+      <div class="field"><h3>What I built</h3><p>A player impact rating in the family of public "estimated plus-minus" metrics. It starts from possession-level plus-minus (who was on the floor and what happened), separates each player from teammates and opponents with a regularized regression, and pulls each player toward a prior learned from box-score and tracking production. Early-season stats are stabilized first, so a player's first ten games are read in context rather than at face value. Built for men's basketball, then rebuilt and retuned for the women's game.</p></div>
+      <div class="field"><h3>How I tested it</h3><p>Every test is forward in time: rate players with only the data available on a date, then predict what happens next. The new rating improved correlation with next-season impact by 24% over the previous production RAPM, and by 39% for transfers. Most of the gain came from the learned prior, which is where it should come from for players with little data. Stat stabilization beat raw season-to-date rates on every one of 40+ stats. In the women's game, game-margin error fell about 15% against the previous model.</p></div>
+      <div class="field"><h3>Data engineering</h3><p>Built the inputs from scratch: every stretch of play with the same ten players on the floor, player-game production, and team context, across six seasons and ~360 Division I teams. The women's version runs on play-by-play alone, which meant reconstructing lineups from substitution events and cleaning duplicate and misattributed records. Ratings publish on a schedule and are backfilled to past dates, so any point in time can be audited.</p></div>
+      <div class="field"><h3>How staff use it</h3><p>Player impact cards split the number into offense and defense with confidence context. Staff mostly look at their own roster, especially newcomers, so I backtested when an early-season rating starts to mean something for each player type (first-year players by early November, returners and rotation transfers by early December) and put that guidance next to the number. It fed portal and roster planning for a team that opened 9–0 and reached the AP Top 25 after missing the previous NCAA tournament.</p></div>
+    </div>
+    <figure class="shot">
+      <div class="shot-frame"><img src="assets/img/impact.png" width="2160" height="1090" loading="lazy" alt="Player impact card. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
+      <div class="callout" style="aspect-ratio:505/150;background-image:url(assets/img/impact.png);background-size:427.72% auto;background-position:98.187% 4.255%" aria-hidden="true"><span>Offense, defense and the projection</span></div>
+      <figcaption>Player impact card. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
+    </figure>
+    <div class="closers">
+      <div><h3>What I learned</h3><p>Flag the edge cases before someone else finds them. A good player on a very bad team can rate poorly because the regression can't fully separate them from their teammates; I call those out rather than let the number speak alone.</p></div>
+      <div><h3>For the Valkyries</h3><p>The women's version already exists and is validated. A short season and 12-player rosters make the learned prior and the "when to trust it" guidance more valuable, not less.</p></div>
+    </div>
+  </div>
+</section>
+<section class="set" id="set-2" data-set="2">
+  <header class="set-head">
+    <div class="wrap set-head-in">
+      <p class="set-num" aria-hidden="true">2</p>
+      <div class="set-title">
+        <h2>Game projections and season simulator</h2>
+        <p class="q">What's likely to happen tonight, and over the rest of the season?</p>
+      </div>
+      <div class="play-wrap"><svg class="play" viewBox="-14 0 548 232" role="img" aria-label="Flow: Ratings + roster prior, Season sims, Calibration, Projection page"><path class="ln" d="M83,150 L192,150"/><path class="ln dash" d="M238,150 L327,150"/><path class="ln dash" d="M371,142 L459,107"/><circle class="o" cx="60" cy="150" r="17"/><text class="n" x="60" y="157">1</text><circle class="o" cx="215" cy="150" r="17"/><text class="n" x="215" y="157">2</text><circle class="o" cx="350" cy="150" r="17"/><text class="n" x="350" y="157">3</text><circle class="rim" cx="478" cy="100" r="14"/><path class="ln dash" d="M200,132 C170,52 262,52 231,132"/><text class="note" x="216" y="44">10,000 runs</text><g class="lab"><text x="43" y="189" text-anchor="start">Ratings + roster prior</text><text x="215" y="226" text-anchor="middle">Season sims</text><text x="350" y="189" text-anchor="middle">Calibration</text><text x="492" y="74" text-anchor="end">Projection page</text></g></svg><p class="play-legend">Ratings + roster prior → season sims (10,000 runs) → calibration → projection page</p></div>
+    </div>
+  </header>
+  <div class="wrap set-body">
+    <div class="fields">
+      <div class="field"><h3>What I built</h3><p>Game spreads and calibrated win probabilities from the team ratings, plus a Monte Carlo season simulator that carries uncertainty in each team's true strength (uncertainty that shrinks as the season goes on) for standings, title odds and record ranges. Preseason projections are built from the roster: projected player impact weighted by expected minutes, blended with team history.</p></div>
+      <div class="field"><h3>How I tested it</h3><p>Backtested on every day of three seasons. Win probabilities are calibrated, and the simulator's 80% ranges cover 82–85% of outcomes; without the strength-uncertainty term they were overconfident. The roster-based prior improved preseason and early-season projections for both men and women. An injury/availability adjustment was tested and added almost nothing, so it wasn't shipped.</p></div>
+      <div class="field"><h3>Data engineering</h3><p>Daily as-of snapshots, so every backtest uses only what was known on that date; neutral-site flags matched across sources; separate tuning for men and women, since women's game margins run about 1.3× wider.</p></div>
+      <div class="field"><h3>How staff use it</h3><p>An interactive page with a game-day slider showing projections as of any date. Staff received it well, and it became the base for the next team-level products.</p></div>
+    </div>
+    <figure class="shot">
+      <div class="shot-frame"><img src="assets/img/projections-illus.png" width="2204" height="816" loading="lazy" alt="Projection board. Illustrative data: teams and values are made up; layout matches the production page."></div>
+      <div class="callout" style="aspect-ratio:420/255;background-image:url(assets/img/projections-illus.png);background-size:524.76% auto;background-position:78.475% 29.412%" aria-hidden="true"><span>Title share and record, top three</span></div>
+      <figcaption>Projection board. Illustrative data: teams and values are made up; layout matches the production page.</figcaption>
+    </figure>
+    <div class="closers">
+      <div><h3>What I learned</h3><p>Calibration is the product. A coach will forgive a miss, but won't keep using probabilities that are consistently overconfident.</p></div>
+      <div><h3>For the Valkyries</h3><p>Playoff and seeding odds over a short season, and roster-based projections that price a trade or signing before a game is played.</p></div>
+    </div>
+  </div>
+</section>
+<section class="set" id="set-3" data-set="3">
+  <header class="set-head">
+    <div class="wrap set-head-in">
+      <p class="set-num" aria-hidden="true">3</p>
+      <div class="set-title">
+        <h2>Team ratings and team cards</h2>
+        <p class="q">How good is every team today, and why?</p>
+      </div>
+      <div class="play-wrap"><svg class="play" viewBox="-14 0 548 232" role="img" aria-label="Flow: Game results, Opponent adjustment, Five parts, Sums to rating, Team cards"><path class="ln" d="M78,115 L147,115"/><path class="ln dash" d="M190,104 L289,46"/><path class="ln dash" d="M192,109 L287,82"/><path class="ln dash" d="M193,115 L287,115"/><path class="ln dash" d="M192,121 L287,148"/><path class="ln dash" d="M190,126 L289,184"/><path class="ln" d="M310,48 L382,101"/><path class="ln" d="M312,83 L378,107"/><path class="ln" d="M313,115 L377,115"/><path class="ln" d="M312,147 L378,123"/><path class="ln" d="M310,182 L382,129"/><path class="ln dash" d="M423,115 L460,115"/><circle class="o" cx="55" cy="115" r="17"/><text class="n" x="55" y="122">1</text><circle class="o" cx="170" cy="115" r="17"/><text class="n" x="170" y="122">2</text><circle class="d" cx="300" cy="40" r="7"/><circle class="d" cx="300" cy="78" r="7"/><circle class="d" cx="300" cy="115" r="7"/><circle class="d" cx="300" cy="152" r="7"/><circle class="d" cx="300" cy="190" r="7"/><circle class="o" cx="400" cy="115" r="17"/><text class="n" x="400" y="122">3</text><circle class="rim" cx="480" cy="115" r="14"/><g class="lab"><text x="38" y="154" text-anchor="start">Game results</text><text x="170" y="22" text-anchor="middle">Opponent adjustment</text><text x="300" y="21" text-anchor="middle">Five parts</text><text x="400" y="22" text-anchor="middle">Sums to rating</text><text x="494" y="89" text-anchor="end">Team cards</text></g></svg><p class="play-legend">Game results → opponent adjustment → five parts → sums to the rating → team cards</p></div>
+    </div>
+  </header>
+  <div class="wrap set-body">
+    <div class="fields">
+      <div class="field"><h3>What I built</h3><p>In-house opponent-adjusted offensive and defensive ratings for every Division I men's and women's team, updated daily, blending actual and expected points for stability and carrying a preseason prior. Team cards then split each rating into five opponent-adjusted parts (shot quality, shot making, turnovers, rebounding, free throws) that add back up to the overall number, plus style measures.</p></div>
+      <div class="field"><h3>How I tested it</h3><p>End-of-season agreement with leading public ratings (r ≈ 0.96–0.99), lower forward game-margin error than prior-season public ratings in every month, and component parts that reproduce the overall rating (r ≈ 0.97–0.99). For women's basketball, where shot-quality data doesn't exist, the card uses a different split and marks components that are mostly noise.</p></div>
+      <div class="field"><h3>Data engineering</h3><p>Replaced a manually uploaded vendor ratings file. That file had no current-season data, which silently marked every team as non-Division I and broke in-season player models; I found it, traced it and rebuilt the dependency in-house. Matching games across sources also showed that about 12% of games coded home/away were actually neutral-site, which I corrected.</p></div>
+      <div class="field"><h3>How staff use it</h3><p>Team cards with a compare overlay for scouting and matchup prep, in the same visual language as the player cards. The ratings also feed the player models, matchup grades and projections.</p></div>
+    </div>
+    <figure class="shot">
+      <div class="shot-frame"><img src="assets/img/team-card-illus.png" width="2164" height="1140" loading="lazy" alt="Team card. Illustrative data: teams and values are made up; layout matches the production page."></div>
+      <div class="callout" style="aspect-ratio:310/185;background-image:url(assets/img/team-card-illus.png);background-size:698.06% auto;background-position:58.792% 4.188%" aria-hidden="true"><span>Rating, rank and the comparison team</span></div>
+      <figcaption>Team card. Illustrative data: teams and values are made up; layout matches the production page.</figcaption>
+    </figure>
+    <div class="closers">
+      <div><h3>What I learned</h3><p>Own the dependency. Once the ratings were in-house, the season stopped breaking when a file didn't get uploaded, and every downstream model got more reliable.</p></div>
+      <div><h3>For the Valkyries</h3><p>A league-wide ratings and component-card view is a natural daily scouting product, already built and tuned for the women's game.</p></div>
+    </div>
+  </div>
+</section>
+<section class="set" id="set-4" data-set="4">
+  <header class="set-head">
+    <div class="wrap set-head-in">
+      <p class="set-num" aria-hidden="true">4</p>
+      <div class="set-title">
+        <h2>Offensive and defensive roles</h2>
+        <p class="q">What role does each player actually play, and how good are they at it compared with others in the same role?</p>
+      </div>
+      <div class="play-wrap"><svg class="play" viewBox="-14 0 548 232" role="img" aria-label="Flow: Tracking tendencies, Role blends, Stability checks, Scouting deck"><path class="ln" d="M83,119 L173,115"/><path class="ln dash" d="M274,130 L333,152"/><path class="ln dash" d="M375,149 L460,105"/><circle class="o" cx="60" cy="120" r="17"/><text class="n" x="60" y="127">1</text><circle class="ring" cx="225" cy="112" r="46"/><circle class="d" cx="207" cy="92" r="7"/><circle class="d" cx="247" cy="104" r="7"/><circle class="d" cx="220" cy="138" r="7"/><circle class="o" cx="355" cy="160" r="17"/><text class="n" x="355" y="167">2</text><circle class="rim" cx="478" cy="96" r="14"/><g class="lab"><text x="43" y="159" text-anchor="start">Tracking tendencies</text><text x="225" y="54" text-anchor="middle">Role blends</text><text x="355" y="199" text-anchor="middle">Stability checks</text><text x="492" y="70" text-anchor="end">Scouting deck</text></g></svg><p class="play-legend">Tracking tendencies → role blends → stability checks → scouting deck</p></div>
+    </div>
+  </header>
+  <div class="wrap set-body">
+    <div class="fields">
+      <div class="field"><h3>What I built</h3><p>Clustered players (and lineups) with Gaussian mixture and archetypal-analysis models into seven offensive roles (lead guard, shot creator, spot-up shooter, movement shooter, rim runner, post scorer, playmaking big) and six defensive roles (point of attack, switch defender, help and closeout, off-ball wing, rim anchor, ball hawk) from tracking-derived tendencies. Each player gets a blend of roles rather than a single label, plus a within-role skill grade adjusted for opponent quality.</p></div>
+      <div class="field"><h3>How I tested it</h3><p>Chose the number of roles on both explained variance and whether coaches would recognize them; checked that roles are stable across seasons and that production grades reproduce development runs (r ≥ 0.97). Where a grade is weak (some defensive roles have too few reliable events to grade most players), the output says so instead of reporting a confident number.</p></div>
+      <div class="field"><h3>Data engineering</h3><p>Built possession-level features from tracking (how a player's possessions start and end, where and how they are defended, what their defender is doing) across ~8,000 player-seasons on each side of the ball, with saved scaling and reference files so grades stay comparable from year to year.</p></div>
+      <div class="field"><h3>How staff use it</h3><p>Gave staff a shared vocabulary for scouting and recruiting ("we need a point-of-attack defender who can also guard off the ball"), presented as a deck with example players for every role. Roles also feed the matchup grades, portal fit and lineup work.</p></div>
+    </div>
+    <figure class="shot solo">
+      <div class="shot-frame"><img src="assets/img/roles.png" width="2204" height="1036" loading="lazy" alt="Role profiles and role blends. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
+      
+      <figcaption>Role profiles and role blends. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
+    </figure>
+    <div class="closers">
+      <div><h3>What I learned</h3><p>A role model only works if coaches recognize the players in it. Example players for each role did more for adoption than any fit statistic.</p></div>
+      <div><h3>For the Valkyries</h3><p>On league tracking data the same approach yields WNBA roles; with college play-by-play and shot locations, a lighter version can describe draft prospects.</p></div>
+    </div>
+  </div>
+</section>
+<section class="set" id="set-5" data-set="5">
+  <header class="set-head">
+    <div class="wrap set-head-in">
+      <p class="set-num" aria-hidden="true">5</p>
+      <div class="set-title">
+        <h2>Defensive matchup grades</h2>
+        <p class="q">Who can guard whom? Which defenders hold up against which kinds of scorers, and who can we switch?</p>
+      </div>
+      <div class="play-wrap"><svg class="play" viewBox="-14 0 548 232" role="img" aria-label="Flow: The event, Assignment at that frame, Shrunk grade, Zone detector, Game-prep grid"><path class="ln" d="M82,65 L223,111"/><path class="ln dash" d="M82,171 L223,125"/><path class="ln dot" d="M83,180 L317,195"/><path class="ln dash" d="M268,118 L458,118"/><circle class="o" cx="60" cy="58" r="17"/><text class="n" x="60" y="65">1</text><circle class="o" cx="60" cy="178" r="17"/><text class="n" x="60" y="185">2</text><circle class="o" cx="245" cy="118" r="17"/><text class="n" x="245" y="125">3</text><circle class="d" cx="330" cy="196" r="7"/><circle class="rim" cx="478" cy="118" r="14"/><g class="lab"><text x="43" y="29" text-anchor="start">The event</text><text x="43" y="217" text-anchor="start">Assignment at that frame</text><text x="245" y="89" text-anchor="middle">Shrunk grade</text><text x="330" y="225" text-anchor="middle">Zone detector</text><text x="492" y="92" text-anchor="end">Game-prep grid</text></g></svg><p class="play-legend">The event + assignment at that frame → shrunk grade → game-prep grid; assignments also feed a zone detector</p></div>
+    </div>
+  </header>
+  <div class="wrap set-body">
+    <div class="fields">
+      <div class="field"><h3>What I built</h3><p>Grades each defender against each offensive role they guard, shrunk toward sensible baselines where samples are thin, plus a versatility summary: breadth (how many roles they guard well), floor (the matchups to avoid) and switchability. Also built a zone-defense detector from how often defensive assignments change, because the tracking feed has no zone flag.</p></div>
+      <div class="field"><h3>How I tested it</h3><p>On-ball events link to the correct assignment 94–97% of the time. Help events are lower by nature, so help components are graded on the role the defender was assigned to while helping. The zone detector agrees with known zone teams: programs that played zone rank near the top in those seasons and drop in seasons when they stopped.</p></div>
+      <div class="field"><h3>Data engineering</h3><p>The key decision was to credit each event (drive, contest, closeout, foul) to whoever the defender was assigned to at that moment, not to their longest matchup of the possession. That meant frame-level event-to-assignment linkage and exposure tables, so every grade has a real denominator. Along the way I traced a stale upstream table that had left about a fifth of guarded players with no role and cut that to under 0.1%.</p></div>
+      <div class="field"><h3>How staff use it</h3><p>A game-prep and personnel tool: who to put on an opponent's shot creator, who survives a switch onto a big, and which matchups to hide.</p></div>
+    </div>
+    <figure class="shot">
+      <div class="shot-frame"><img src="assets/img/matchups.png" width="2152" height="1110" loading="lazy" alt="Defensive matchup grid. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
+      <div class="callout" style="aspect-ratio:334/409;background-image:url(assets/img/matchups.png);background-size:644.31% auto;background-position:88.174% 29.957%" aria-hidden="true"><span>Breadth and weakest matchup</span></div>
+      <figcaption>Defensive matchup grid. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
+    </figure>
+    <div class="closers">
+      <div><h3>What I learned</h3><p>Thin samples are the whole problem in matchup data. Showing sample size and shrinkage openly earned more trust than a cleaner-looking grid would have.</p></div>
+      <div><h3>For the Valkyries</h3><p>Ready for league tracking data. With short benches, knowing who survives a switch and which matchups to hide matters more.</p></div>
+    </div>
+  </div>
+</section>
+<section class="set" id="set-6" data-set="6">
+  <header class="set-head">
+    <div class="wrap set-head-in">
+      <p class="set-num" aria-hidden="true">6</p>
+      <div class="set-title">
+        <h2>Possession value from tracking</h2>
+        <p class="q">Which decisions create value on a possession (the pass, the drive, the shot) regardless of whether the shot went in?</p>
+      </div>
+      <div class="play-wrap"><svg class="play" viewBox="-14 0 548 232" role="img" aria-label="Flow: Touch, Pass, Drive, Kick-out, Film ledger"><path class="ln dash" d="M69,156 L133,94"/><path class="ln" d="M170,90 L242,134"/><path class="ln dash" d="M280,132 L350,76"/><path class="ln dot" d="M388,74 L461,118"/><circle class="o" cx="52" cy="172" r="17"/><text class="n" x="52" y="179">1</text><circle class="o" cx="150" cy="78" r="17"/><text class="n" x="150" y="85">2</text><circle class="o" cx="262" cy="146" r="17"/><text class="n" x="262" y="153">3</text><circle class="o" cx="368" cy="62" r="17"/><text class="n" x="368" y="69">4</text><circle class="rim" cx="478" cy="128" r="14"/><g class="lab"><text x="35" y="211" text-anchor="start">Touch</text><text x="150" y="49" text-anchor="middle">Pass</text><text x="262" y="185" text-anchor="middle">Drive</text><text x="368" y="33" text-anchor="middle">Kick-out</text><text x="492" y="164" text-anchor="end">Film ledger</text></g></svg><p class="play-legend">Touch → pass → drive → kick-out → film ledger</p></div>
+    </div>
+  </header>
+  <div class="wrap set-body">
+    <div class="fields">
+      <div class="field"><h3>What I built</h3><p>An expected possession value model on player tracking. At every touch it estimates what the possession is worth given where all ten players and the ball are, the shot clock and the game state. The change in value across each touch, pass and shot is credited to the players involved, and the credits add up exactly to the possession. Shot results are replaced with an in-house shot-quality estimate, so a good look that rims out still counts as a good decision.</p></div>
+      <div class="field"><h3>How I tested it</h3><p>Season-held-out testing and calibration by shot clock. A leakage audit caught a vendor field that quietly encoded the shot result; I removed it from every model that used it. The skill measures are far more stable year to year than scoring efficiency (passing value r ≈ 0.72, shot decisions ≈ 0.63, against ≈ 0.42 for points per shot). As an input to the impact rating it added nothing, so it is positioned as a coaching and development tool rather than a rating.</p></div>
+      <div class="field"><h3>Data engineering</h3><p>About 4 million touches per season over six seasons, joined to tracking at 25 frames per second, with court direction normalized and spatial features computed for every touch: a 45-million-row feature table, built and trained on a laptop through careful sampling.</p></div>
+      <div class="field"><h3>How staff use it</h3><p>Built for the film room: possession ledgers showing where value was created or lost on each touch, so a coach can jump from a number to the clip behind it. Follow-on work on passing duos found that role fit is the big, portable effect; true pair chemistry is real but small.</p></div>
+    </div>
+    <figure class="shot">
+      <div class="shot-frame"><img src="assets/img/ledger.png" width="2142" height="890" loading="lazy" alt="Possession ledger. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
+      <div class="callout" style="aspect-ratio:348/397;background-image:url(assets/img/ledger.png);background-size:615.52% auto;background-position:86.566% 41.176%" aria-hidden="true"><span>Each touch&#x27;s credit, summing to +0.29</span></div>
+      <figcaption>Possession ledger. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
+    </figure>
+    <div class="closers">
+      <div><h3>What I learned</h3><p>A model can be good and still not belong in the rating. Deciding where a model is useful is part of building it.</p></div>
+      <div><h3>For the Valkyries</h3><p>The same pipeline runs on WNBA tracking data, where shot-decision and passing value feed player development and film sessions.</p></div>
+    </div>
+  </div>
+</section>
+<section class="set" id="set-7" data-set="7">
+  <header class="set-head">
+    <div class="wrap set-head-in">
+      <p class="set-num" aria-hidden="true">7</p>
+      <div class="set-title">
+        <h2>Player movement and roster building</h2>
+        <p class="q">Who in the portal is actually good, how does that compare with what the market thinks, and who on our roster is likely to leave?</p>
+      </div>
+      <div class="play-wrap"><svg class="play" viewBox="-14 0 548 232" role="img" aria-label="Flow: Portal entries, Tracking IDs, Box stats, Name matching, Projected impact, Market board, Retention watch list"><path class="ln dash" d="M64,46 L194,108"/><path class="ln dash" d="M65,118 L192,118"/><path class="ln dash" d="M64,190 L194,128"/><path class="ln" d="M238,118 L312,118"/><path class="ln dash" d="M357,111 L459,76"/><path class="ln dot" d="M357,126 L458,162"/><circle class="d" cx="52" cy="40" r="7"/><circle class="d" cx="52" cy="118" r="7"/><circle class="d" cx="52" cy="196" r="7"/><circle class="o" cx="215" cy="118" r="17"/><text class="n" x="215" y="125">1</text><circle class="o" cx="335" cy="118" r="17"/><text class="n" x="335" y="125">2</text><circle class="rim" cx="478" cy="70" r="14"/><circle class="d" cx="470" cy="166" r="7"/><g class="lab"><text x="45" y="21" text-anchor="start">Portal entries</text><text x="45" y="99" text-anchor="start">Tracking IDs</text><text x="45" y="225" text-anchor="start">Box stats</text><text x="215" y="22" text-anchor="middle">Name matching</text><text x="335" y="226" text-anchor="middle">Projected impact</text><text x="492" y="44" text-anchor="end">Market board</text><text x="477" y="195" text-anchor="end">Retention watch list</text></g></svg><p class="play-legend">Portal entries + tracking IDs + box stats → name matching → projected impact → market board; side output: retention watch list</p></div>
+    </div>
+  </header>
+  <div class="wrap set-body">
+    <div class="fields">
+      <div class="field"><h3>What I built</h3><p>Three connected tools. An identity layer matches official portal entries to tracking and stats records. A market board ranks every entrant by projected impact at the next school, adjusted for the strength of the team they land on. A retention model scores how likely each rostered player is to enter the portal. A fourth piece audits a program's past transfer classes against conference peers after adjusting for program strength.</p></div>
+      <div class="field"><h3>How I tested it</h3><p>Tested on three portal cycles against what transfers actually did the next season, controlling for the destination team. The board added real predictive value over recruiting-service ratings and box-score metrics, and matched the best commercial player rating while covering every entrant rather than only the ones it rates. Within the same recruiting-service tier, the board's top half produced about one point per 100 possessions more impact. The retention model is watch-list grade (AUC ≈ 0.69), and I present it that way.</p></div>
+      <div class="field"><h3>Data engineering</h3><p>Portal records carry names and schools, not player IDs, and legal names often differ from playing names. I built a staged matcher (exact name, nickname, fuzzy match, prior-season team, sat-out years) that puts a confidence tier on every link. It links 90% of entries and finds 98% of players who actually changed teams; the existing cross-source linkage caught about 20%.</p></div>
+      <div class="field"><h3>How staff use it</h3><p>Built around the spring transfer window: a ranked board with confidence tiers and role context, and a retention watch list for the current roster. The class audit gives decision-makers an honest read on past selection: whether a program picks better or worse than its peers once program strength is accounted for.</p></div>
+    </div>
+    <figure class="shot">
+      <div class="shot-frame"><img src="assets/img/portal.png" width="2204" height="1028" loading="lazy" alt="Market board, as built for the college transfer window. Illustrative data: players, schools and values are made up; layout matches the production page."></div>
+      <div class="callout" style="aspect-ratio:380/405;background-image:url(assets/img/portal.png);background-size:580.00% auto;background-position:61.623% 39.326%" aria-hidden="true"><span>Market tier against the projection</span></div>
+      <figcaption>Market board, as built for the college transfer window. Illustrative data: players, schools and values are made up; layout matches the production page.</figcaption>
+    </figure>
+    <div class="closers">
+      <div><h3>What I learned</h3><p>The honest answer to "is this better than the vendor?" was "as a ranking, about the same." The value is owning an as-of model that connects to eligibility, role, fit and retention, so I steered the next work there instead of polishing the ranking.</p></div>
+      <div><h3>For the Valkyries</h3><p>Free agency, expansion and draft decisions: identity linkage across college, international and league data, projected impact on the new team, and an honest comparison with market consensus.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <h2 id="how-h" class="sec-h">How I work</h2>
+    <p class="lede">How the models run in production, and how each one is checked before staff see it.</p>
+    <ol class="pipe">
+<li><span class="pnode">1</span><strong>Sources</strong><span>Hudl, SkillCorner, Genius, PFF, StatsBomb, Wyscout, 247, NCAA portal</span></li>
+<li><span class="pnode">2</span><strong>Warehouse</strong><span>Incremental transforms; keys tested for duplicates and nulls</span></li>
+<li><span class="pnode">3</span><strong>Model jobs</strong><span>Event-driven (Lambda, SQS); containerized Python and R on SageMaker</span></li>
+<li><span class="pnode">4</span><strong>Published tables</strong><span>Dated, versioned, backfilled to any past date</span></li>
+<li><span class="pnode">5</span><strong>Staff products</strong><span>Cards, boards, projection pages, film ledgers</span></li>
+    </ol>
+    <div class="cols">
+      <div><h3 class="sub-h">Standards every model meets</h3><ul><li><strong>Forward in time only.</strong> Every backtest uses only what was known on the date being scored.</li>
+<li><strong>Beat the incumbent, not a straw man.</strong> New models are compared with the production model or the best public alternative.</li>
+<li><strong>Reliability before accuracy.</strong> If a measure doesn't repeat (split-half, year to year), it's described as noise, not skill.</li>
+<li><strong>Calibrate probabilities.</strong> Intervals and win probabilities are checked against how often they come true.</li>
+<li><strong>Audit for leakage.</strong> Any input that could carry the answer is checked before results are trusted.</li>
+<li><strong>Report the nulls.</strong> Ideas that don't help out of sample are written up and shelved.</li></ul></div>
+      <div>
+        <h3 class="sub-h">Problems caught by checking outputs</h3><ul><li>A vendor field that quietly encoded the shot result, inflating every shot-quality model that used it.</li>
+<li>About 12% of games coded home/away that were really neutral-site, biasing every team rating.</li>
+<li>A missing upstream file that marked a whole season's teams as non-Division I and zeroed player ratings.</li>
+<li>A stale upstream table that left a fifth of guarded players with no role in the matchup model.</li></ul>
+        <h3 class="sub-h sub-h-next">Selected engineering work</h3><ul><li>Core engineer on a platform serving 39 production models across six sports; I own the basketball stack end to end.</li>
+<li>A containerized path for shipping researchers' R and Python code to production, and mentoring new-grad hires on it.</li>
+<li>A sparse ridge solver with refit-free cross-validation, plus profiling that cut overall production model costs 22%.</li>
+<li>Infrastructure as code with code review on every change, and backfills so any published number can be reproduced.</li></ul>
+      </div>
+    </div>
+    <div class="shelved"><h3 class="sub-h">Tested and shelved</h3><p>Aging curves for the impact rating · In-house shot quality as an impact-rating input · Duo "synergy" from lineup margins · Possession value as an impact-rating input · Injury/availability adjustments to projections. Each was a measured "no out-of-sample gain," written up rather than shipped.</p></div>
+  </div>
+</section>
+
+<section class="block wrap first-grid" id="first" aria-labelledby="first-h">
+  <div class="first-head">
+    <h2 id="first-h">What I would build first</h2>
+    <p class="lede">In dependency order: each step ships something usable and later steps reuse earlier ones. Most of the method work is already done and validated; the job is adapting it to league data.</p>
+  </div>
+  <ol class="steps">
+<li><span class="pnode">1</span><div><h3>Data audit and identity linkage</h3><p>League tracking and play-by-play, NCAA women's history and whatever international data exists, linked to one player ID with confidence tiers. Everything else depends on this.</p></div></li>
+<li><span class="pnode">2</span><div><h3>WNBA player impact rating</h3><p>League plus-minus data with a learned prior; rookies start from their college impact, so day-one ratings aren't blank. Ships with "when to trust it" guidance sized to a ~40-game season.</p></div></li>
+<li><span class="pnode">3</span><div><h3>Draft board</h3><p>Women's college impact, role and production translated to WNBA outcomes and validated on past drafts before anyone relies on it.</p></div></li>
+<li><span class="pnode">4</span><div><h3>Team ratings, opponent cards and playoff simulator</h3><p>Daily, built on the women's-game ratings and season simulator I've already validated, with possession-level game simulation of the kind I built at NBA scale for ESPN Bet.</p></div></li>
+<li><span class="pnode">5</span><div><h3>Tracking layer for game prep and development</h3><p>Roles, matchup grades and possession value on league tracking data, delivered through film-room workflows.</p></div></li>
+  </ol>
+</section>
+
+<section class="prior block" aria-label="Background">
+  <div class="wrap cols">
+    <div><h2>Also built at Pitt</h2><ul class="also"><li><strong>Football:</strong> deployed and maintained nine play-value models (tackling, blocking, positioning, receiving, QB throw and decision value, coverage, yards after catch, pass rush) built on expected points; found and fixed silent numeric bugs from library version changes and cut runtimes substantially.</li>
+<li><strong>Volleyball:</strong> deployed a rally-level player model and tested early-season priors for it.</li>
+<li><strong>Shot quality:</strong> an in-house shot-quality model benchmarked against the vendor's.</li>
+<li><strong>Lineups:</strong> component impact ratings (shooting, turnovers, rebounding, free throws) for a lineup optimizer.</li>
+<li><strong>Documentation:</strong> internal technical reports on the impact and possession-value models, with every number generated from the validation runs.</li></ul><p class="tools">Python, SQL, R · scikit-learn, XGBoost, LightGBM, CatBoost, lme4 · Snowflake, Databricks, Spark, dbt, Airflow · AWS (SageMaker, Step Functions, Lambda, SQS, DynamoDB), GCP · Terraform, GitHub Actions</p></div>
+    <div><h2>Before Pitt</h2><ul><li><strong>The Score / Penn Interactive</strong><p>Led five data scientists building ESPN Bet's possession-level NBA simulation engine (100,000 simulations every 3 seconds, 75+ pre-game and live markets); substitution and in-game decision models cut simulation error 35%; nightly RAPM and tracking pipelines.</p></li>
+<li><strong>PrizePicks</strong><p>NBA and MLB play-by-play simulations to set daily player lines; NBA, MLB and WNBA player projections; customer lifetime value for 7M+ users.</p></li>
+<li><strong>Buzzer</strong><p>Real-time pipelines and time-series models detecting must-watch moments for the NBA, WNBA, NHL and ATP; built the experimentation platform.</p></li>
+<li><strong>SeatGeek</strong><p>Secondary-market ticket revenue model used by team partners for revenue planning.</p></li></ul></div>
+  </div>
+</section>
+</main>
+
+<section class="close" id="contact" aria-labelledby="close-h">
+  <svg class="court close-court" viewBox="0 0 440 560" aria-hidden="true">
+    <path class="ln" d="M440,21.8 L348.8,21.8 A260,260 0 0,0 348.8,538.2 L440,538.2"/>
+    <path class="ln" d="M393,245 L393,315"/>
+    <circle class="rim" cx="378.4" cy="280" r="11"/>
+  </svg>
+  <div class="wrap">
+    <svg class="court-strip" viewBox="-4 8 508 286" aria-hidden="true"><g fill="none" stroke-width="3"><path class="sl" d="M0,290 L500,290"/><path class="sl" d="M30,290 L30,212.2 A221.5,221.5 0 0,1 470,212.2 L470,290"/><path class="sl" d="M170,290 L170,100 L330,100 L330,290"/><path class="sl" d="M190,100 A60,60 0 0,1 310,100"/><path class="sl" d="M220,251 L280,251"/><circle class="sr" cx="250" cy="237.5" r="9"/></g></svg>
+    <h2 id="close-h">Email to set up a call</h2>
+    <p class="note">A resume and the full PDF casebook are available on request.</p>
+    <div class="cta"><a class="btn" href="mailto:tejpriyadarshan@gmail.com?subject=Golden%20State%20Valkyries%20%E2%80%94%20basketball%20analytics">tejpriyadarshan@gmail.com <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+    <footer>
+      <span>Tejas Priyadarshan · Oakland, CA</span>
+      <span>Independent portfolio; not affiliated with or endorsed by the Golden State Valkyries or the WNBA. Images labeled illustrative use made-up data.</span>
+    </footer>
+  </div>
+</section>
+
+<script>
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// a gold copy of each line runs the play once when it comes into view
+document.querySelectorAll(".play").forEach(svg => {
+  svg.querySelectorAll(".ln").forEach((p, k) => {
+    const t = p.cloneNode(); t.setAttribute("class", "trace");
+    const len = Math.ceil(p.getTotalLength());
+    t.style.setProperty("--len", len); t.style.strokeDasharray = len; t.style.animationDelay = (k * 0.35) + "s";
+    svg.appendChild(t);
+  });
+});
+const run = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.querySelectorAll(".trace").forEach(t => t.classList.add("run"));
+  run.unobserve(e.target);
+}), {threshold: .5});
+if (!reduce) document.querySelectorAll(".play").forEach(el => run.observe(el));
+
+const rail = document.querySelector(".rail");
+const links = [...rail.querySelectorAll("a")];
+const track = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const n = e.target.dataset.set;
+  links.forEach(a => a.setAttribute("aria-current", a.dataset.rail === n ? "true" : "false"));
+}), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".set").forEach(s => track.observe(s));
+const live = new Set();
+const railObs = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? live.add(e.target) : live.delete(e.target)); rail.classList.toggle("on", live.size > 0); }, {rootMargin: "-40% 0px -40% 0px"});
+document.querySelectorAll(".set").forEach(x => railObs.observe(x));
+</script>
+</body>
+</html>
